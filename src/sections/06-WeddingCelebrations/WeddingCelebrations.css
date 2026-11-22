@@ -1,0 +1,402 @@
+/* ==========================================================================
+   06 — Wedding Celebrations: four events, each with its own identity
+   Desktop: [Mehendi 5][Haldi & Sangeet 7] / [Muhurtham feature 7][Reception 5]
+   ========================================================================== */
+.celebrations {
+  background:
+    radial-gradient(ellipse 50% 40% at 0% 100%, var(--c-sage-soft), transparent 70%),
+    var(--c-ivory);
+}
+
+.celebrations__grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(1rem, 0.6rem + 1.4vw, 1.75rem);
+}
+
+.event-slot {
+  display: flex;
+}
+
+.event-slot--mehendi {
+  grid-column: 1 / span 5;
+}
+
+.event-slot--haldi-sangeet {
+  grid-column: 6 / span 7;
+}
+
+.event-slot--muhurtham {
+  grid-column: 1 / span 7;
+}
+
+.event-slot--reception {
+  grid-column: 8 / span 5;
+}
+
+/* ---------- Shared card ---------- */
+.event {
+  flex: 1;
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  transition:
+    transform var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out);
+}
+
+.event:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-card);
+}
+
+.event__media {
+  position: relative;
+  height: clamp(220px, 18vw, 280px);
+  overflow: hidden;
+}
+
+.event__media .asset-img,
+.event__art,
+.event__art-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.event__media .asset-img {
+  transition:
+    opacity var(--dur-slow) var(--ease-out),
+    transform 1.4s var(--ease-out);
+}
+
+.event:hover .event__media .asset-img,
+.event:hover .event__art-svg {
+  transform: scale(1.04);
+}
+
+.event__art-svg {
+  transition: transform 1.4s var(--ease-out);
+}
+
+.event__ph {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+  z-index: 1;
+}
+
+.event__body {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  padding: clamp(1.5rem, 1rem + 1.5vw, 2.4rem);
+}
+
+.event__name {
+  font-size: var(--fs-xl);
+  font-weight: 500;
+}
+
+.event__desc {
+  font-size: var(--fs-sm);
+  line-height: 1.7;
+}
+
+.event__meta {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: start;
+  gap: var(--space-2) var(--space-6);
+  margin: var(--space-3) 0 0;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--c-line);
+}
+
+.event__meta dt {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.event__meta dd {
+  margin: 0.15rem 0 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-md);
+  font-weight: 600;
+}
+
+/* ---------- Mehendi: green & henna ---------- */
+.event--mehendi {
+  background:
+    radial-gradient(ellipse at 100% 100%, rgba(201, 130, 78, 0.16), transparent 60%),
+    var(--c-forest);
+  color: var(--c-on-dark);
+}
+
+.event--mehendi .event__name {
+  color: var(--c-ivory);
+}
+
+.event--mehendi .event__eyebrow {
+  color: #e2b07f;
+}
+
+.event--mehendi .event__desc {
+  color: var(--c-on-dark-muted);
+}
+
+.event--mehendi .event__meta {
+  border-color: rgba(226, 176, 127, 0.4);
+}
+
+.event--mehendi .event__meta dt {
+  color: #e2b07f;
+}
+
+/* ---------- Haldi & Sangeet: warm yellow, festive ---------- */
+.event--haldi {
+  background:
+    radial-gradient(ellipse at 0% 100%, rgba(228, 138, 46, 0.14), transparent 60%),
+    #f8ecc9;
+  color: var(--c-ink);
+  border: 1px solid #ecd28f;
+}
+
+.event--haldi .event__eyebrow {
+  color: #b86a1d;
+}
+
+.event--haldi .event__meta {
+  border-color: rgba(184, 106, 29, 0.3);
+}
+
+.event--haldi .event__meta dt {
+  color: #a35e1a;
+}
+
+.hs-bulb {
+  animation: twinkle 2.8s ease-in-out infinite alternate;
+}
+
+.hs-bulb--1 {
+  animation-delay: -1s;
+}
+
+.hs-bulb--2 {
+  animation-delay: -2s;
+}
+
+@keyframes twinkle {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---------- Wedding / Muhurtham: feature with Kasavu & lotus ---------- */
+.event--feature {
+  grid-template-rows: 1fr;
+  min-height: clamp(560px, 46vw, 680px);
+  color: var(--c-on-dark);
+  background: var(--c-sage);
+}
+
+.event--feature .event__media {
+  position: absolute;
+  inset: 0;
+  height: auto;
+}
+
+.event--feature .event__media .asset-img {
+  object-position: 50% 30%;
+}
+
+.event--feature::before {
+  /* Kasavu band along the top edge */
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 10px;
+  height: 12px;
+  background: var(--kasavu);
+  z-index: 2;
+}
+
+.event--feature .event__body {
+  position: relative;
+  z-index: 1;
+  align-self: end;
+  padding-top: clamp(4rem, 3rem + 3vw, 6rem);
+  background: linear-gradient(180deg, transparent, rgba(38, 58, 41, 0.78) 32%, rgba(38, 58, 41, 0.95));
+}
+
+.event--feature .event__eyebrow {
+  color: var(--c-gold-soft);
+}
+
+.event--feature .event__name {
+  font-size: var(--fs-2xl);
+  color: var(--c-ivory);
+}
+
+.event--feature .event__desc {
+  max-width: 48ch;
+  font-size: var(--fs-base);
+  color: var(--c-on-dark-muted);
+}
+
+.event--feature .event__meta {
+  border-color: rgba(217, 197, 156, 0.45);
+}
+
+.event--feature .event__meta dt {
+  color: var(--c-gold-soft);
+}
+
+.event--feature .event__ph {
+  left: auto;
+  right: var(--space-4);
+  top: var(--space-6);
+}
+
+.event__badge {
+  justify-self: start;
+  padding: 0.4rem 0.95rem;
+  border: 1px solid var(--c-gold-soft);
+  border-radius: var(--radius-pill);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--c-gold-light);
+  margin-bottom: var(--space-2);
+}
+
+/* ---------- Reception: ivory, gold, floral evening ---------- */
+.event--reception {
+  background: var(--paper-grain), var(--c-lotus-white);
+  color: var(--c-ink);
+  box-shadow:
+    inset 0 0 0 1px var(--c-gold),
+    inset 0 0 0 6px var(--c-lotus-white),
+    inset 0 0 0 7px var(--c-gold-soft);
+}
+
+.event--reception .event__media {
+  height: clamp(260px, 22vw, 320px);
+  margin: 7px 7px 0;
+}
+
+.event--reception .event__eyebrow {
+  color: var(--c-gold-deep);
+}
+
+.event--reception .event__meta dt {
+  color: var(--c-gold-deep);
+}
+
+.rc-bokeh {
+  animation: twinkle 4s ease-in-out infinite alternate;
+}
+
+.rc-bokeh--1 {
+  animation-delay: -1.5s;
+}
+
+.rc-bokeh--2 {
+  animation-delay: -3s;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1024px) {
+  .event-slot--mehendi,
+  .event-slot--haldi-sangeet {
+    grid-column: span 6;
+  }
+
+  .event-slot--muhurtham,
+  .event-slot--reception {
+    grid-column: 1 / -1;
+  }
+
+  .event--feature {
+    min-height: 560px;
+  }
+
+  .event--reception {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto;
+  }
+
+  .event--reception .event__media {
+    height: auto;
+    min-height: 280px;
+    margin: 7px 0 7px 7px;
+  }
+
+  .event--reception .event__body {
+    align-content: center;
+  }
+}
+
+@media (max-width: 720px) {
+  .event-slot--mehendi,
+  .event-slot--haldi-sangeet {
+    grid-column: 1 / -1;
+  }
+
+  .event--reception {
+    grid-template-columns: 1fr;
+  }
+
+  .event--reception .event__media {
+    min-height: 220px;
+    margin: 7px 7px 0;
+  }
+
+  .event__media {
+    height: 220px;
+  }
+
+  .event__meta {
+    grid-template-columns: 1fr;
+    gap: var(--space-2);
+  }
+
+  .event__meta > div {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+
+  .event__meta dd {
+    margin: 0;
+    text-align: right;
+  }
+
+  .event--feature {
+    min-height: 620px;
+  }
+
+  .event--feature .event__ph {
+    right: auto;
+    left: var(--space-4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hs-bulb,
+  .rc-bokeh {
+    animation: none;
+  }
+}

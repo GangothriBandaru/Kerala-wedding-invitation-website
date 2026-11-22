@@ -1,0 +1,214 @@
+/* ==========================================================================
+   05 — Wedding Countdown: forest-green interlude with Chenda accents
+   ========================================================================== */
+.countdown {
+  background:
+    radial-gradient(ellipse 60% 70% at 50% 50%, rgba(101, 118, 92, 0.55), transparent 75%),
+    linear-gradient(180deg, var(--c-forest), var(--c-forest-deep));
+  color: var(--c-on-dark);
+  padding-block: clamp(5rem, 3.5rem + 6vw, 9rem);
+}
+
+.countdown__backdrop {
+  position: absolute;
+  inset: 0;
+  opacity: 0.2;
+  mix-blend-mode: luminosity;
+}
+
+.countdown__pookalam {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(120vw, 1000px);
+  translate: -50% -50%;
+  color: var(--c-gold);
+  opacity: 0.12;
+  animation: spin 260s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+.countdown__frond {
+  position: absolute;
+  width: clamp(260px, 30vw, 480px);
+  color: #1f3022;
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+.countdown__frond--l {
+  top: -30px;
+  left: -110px;
+  rotate: 18deg;
+}
+
+.countdown__frond--r {
+  top: -30px;
+  right: -110px;
+  scale: -1 1;
+  rotate: -18deg;
+}
+
+/* Chenda — signature cultural accent */
+.countdown__chenda {
+  position: absolute;
+  bottom: 12%;
+  width: clamp(110px, 11vw, 170px);
+  color: var(--c-gold-soft);
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.countdown__chenda--l {
+  left: clamp(1rem, 6vw, 7rem);
+  rotate: -8deg;
+}
+
+.countdown__chenda--r {
+  right: clamp(1rem, 6vw, 7rem);
+  rotate: 8deg;
+}
+
+.countdown__inner {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  text-align: center;
+}
+
+.countdown__eyebrow {
+  color: var(--c-gold-soft);
+  display: inline-flex;
+  align-items: center;
+  gap: 1em;
+}
+
+.countdown__num {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.6rem;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--c-gold);
+}
+
+.countdown__title {
+  font-size: var(--fs-2xl);
+  font-weight: 500;
+  color: var(--c-ivory);
+}
+
+.countdown__lede {
+  font-size: var(--fs-lg);
+  color: var(--c-gold-light);
+}
+
+/* Typography-led countdown */
+.countdown__row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.5rem, 0.2rem + 2vw, 2.5rem);
+  margin-block: clamp(2.5rem, 2rem + 2vw, 4rem);
+}
+
+.countdown__unit {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  min-width: clamp(64px, 12vw, 170px);
+}
+
+.countdown__value {
+  font-family: var(--font-display);
+  font-size: clamp(3.4rem, 1.8rem + 7vw, 8.5rem);
+  font-weight: 500;
+  line-height: 0.9;
+  color: var(--c-ivory);
+  font-variant-numeric: tabular-nums lining-nums;
+  animation: tick 600ms var(--ease-out);
+}
+
+@keyframes tick {
+  from {
+    opacity: 0.35;
+    transform: translateY(-6px);
+  }
+}
+
+.countdown__label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--c-gold-soft);
+}
+
+.countdown__sep {
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  width: 1px;
+  position: relative;
+  background: linear-gradient(transparent, rgba(217, 197, 156, 0.6), transparent);
+}
+
+.countdown__sep svg {
+  position: absolute;
+  width: 34px;
+}
+
+.countdown__foot {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-5);
+}
+
+.countdown__date {
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--c-ivory);
+}
+
+@media (max-width: 900px) {
+  .countdown__chenda {
+    width: 90px;
+    bottom: 4%;
+    opacity: 0.5;
+  }
+}
+
+@media (max-width: 560px) {
+  .countdown__row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    row-gap: var(--space-6);
+    column-gap: var(--space-4);
+  }
+
+  .countdown__sep {
+    display: none;
+  }
+
+  .countdown__unit {
+    padding-block: var(--space-3);
+    border-top: 1px solid rgba(217, 197, 156, 0.35);
+  }
+
+  .countdown__chenda {
+    display: none;
+  }
+
+  .countdown__frond {
+    width: 220px;
+  }
+}

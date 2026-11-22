@@ -1,0 +1,139 @@
+/* ==========================================================================
+   Design tokens — single source of truth for colour, type, spacing,
+   shape, depth and motion. Change values here, not in section styles.
+   ========================================================================== */
+:root {
+  /* ---------- Core palette ---------- */
+  --c-ivory: #f8f5eb;        /* primary background */
+  --c-biscuit: #e8d8bd;      /* primary background (warm) */
+  --c-sage: #d5dec9;         /* supporting background */
+  --c-leaf: #65765c;         /* supporting / decorative */
+  --c-forest: #354b37;       /* contrasting sections */
+  --c-gold: #b89a62;         /* Kasavu borders & ornaments */
+  --c-lotus: #d9a9a2;        /* floral accents */
+  --c-white: #ffffff;
+  --c-brown: #756044;        /* typography & occasional accents */
+
+  /* ---------- Derived tints / shades (palette family only) ---------- */
+  --c-ivory-warm: #f3ecdc;
+  --c-biscuit-soft: #f1e6d3;
+  --c-sage-soft: #e7ecdf;
+  --c-sage-deep: #b9c6ab;
+  --c-leaf-deep: #4f5f48;
+  --c-forest-deep: #263a29;
+  --c-forest-soft: #4a6249;
+  --c-gold-soft: #d9c59c;
+  --c-gold-light: #eadcbc;
+  --c-gold-deep: #8f7442;
+  --c-lotus-soft: #ecd3cc;
+  --c-lotus-deep: #c48b83;
+  --c-lotus-white: #fdfbf5;
+
+  /* Text */
+  --c-heading: #2f4331;      /* forest-tinted headings */
+  --c-ink: #4b3d2a;          /* body text — earth brown, darkened for contrast */
+  --c-ink-muted: #6e604b;
+  --c-on-dark: #f8f5eb;
+  --c-on-dark-muted: rgba(248, 245, 235, 0.78);
+  --c-line: rgba(184, 154, 98, 0.4);
+  --c-line-soft: rgba(184, 154, 98, 0.22);
+
+  /* Wood (doors, boat) */
+  --c-teak: #5c4128;
+  --c-teak-deep: #3d2a18;
+  --c-teak-light: #7d5a3a;
+
+  /* Legacy aliases used by some components */
+  --c-beige: var(--c-biscuit);
+  --c-beige-soft: var(--c-biscuit-soft);
+  --c-brown-deep: var(--c-heading);
+  --c-lotus-pink: var(--c-lotus);
+  --c-lotus-pink-soft: var(--c-lotus-soft);
+
+  /* ---------- Typography ---------- */
+  --font-display: 'Cormorant Garamond', 'Times New Roman', serif;
+  --font-body: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --fs-label: 0.78rem;                                   /* eyebrows / labels — never smaller */
+  --fs-sm: 0.9375rem;
+  --fs-base: 1.0625rem;
+  --fs-md: 1.1875rem;
+  --fs-lg: clamp(1.3rem, 1.15rem + 0.6vw, 1.6rem);
+  --fs-xl: clamp(1.75rem, 1.4rem + 1.3vw, 2.5rem);
+  --fs-2xl: clamp(2.5rem, 1.8rem + 2.8vw, 4.25rem);
+  --fs-3xl: clamp(3rem, 2rem + 4.4vw, 6rem);
+  --fs-display: clamp(3.4rem, 2rem + 6vw, 7.75rem);
+
+  --tracking-label: 0.2em;
+  --tracking-wide: 0.26em;
+  /* legacy aliases */
+  --fs-xs: var(--fs-label);
+  --tracking-wider: var(--tracking-wide);
+
+  /* ---------- Spacing ---------- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --space-9: 6rem;
+  --section-pad: clamp(4.5rem, 3rem + 5.5vw, 8rem);
+  --gutter: clamp(1rem, 0.4rem + 2.6vw, 2.75rem);
+  --container: 1240px;
+  --container-narrow: 820px;
+
+  /* ---------- Shape & depth (restrained corners) ---------- */
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --radius-pill: 999px;
+  --radius-arch: 999px 999px 4px 4px;
+  /* legacy alias */
+  --radius-arch-legacy: var(--radius-arch);
+
+  --shadow-soft: 0 12px 30px -14px rgba(38, 58, 41, 0.22);
+  --shadow-card: 0 28px 60px -28px rgba(38, 58, 41, 0.35);
+  --shadow-lift: 0 40px 80px -30px rgba(38, 58, 41, 0.45);
+  --shadow-paper: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 30px 60px -30px rgba(75, 61, 42, 0.35),
+    0 6px 14px -8px rgba(75, 61, 42, 0.2);
+
+  /* Kasavu band: gold zari stripes as on a mundu / saree border */
+  --kasavu: linear-gradient(
+    to bottom,
+    var(--c-gold) 0 3px,
+    transparent 3px 6px,
+    var(--c-gold-soft) 6px 7px,
+    transparent 7px 10px,
+    var(--c-gold) 10px 12px
+  );
+  --kasavu-thin: linear-gradient(to bottom, var(--c-gold) 0 2px, transparent 2px 4px, var(--c-gold-soft) 4px 5px);
+
+  /* Paper grain (pure CSS, replaced by a texture asset when supplied) */
+  --paper-grain: radial-gradient(rgba(117, 96, 68, 0.05) 1px, transparent 1.2px) 0 0 / 5px 5px,
+    radial-gradient(rgba(255, 255, 255, 0.5) 1px, transparent 1.2px) 2px 3px / 7px 7px;
+
+  /* ---------- Motion ---------- */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast: 200ms;
+  --dur-base: 450ms;
+  --dur-slow: 900ms;
+  --dur-reveal: 1200ms;
+
+  --nav-h: 76px;
+  --z-nav: 50;
+  --z-float: 60;
+  --z-lightbox: 80;
+  --z-opening: 100;
+}
+
+@media (max-width: 720px) {
+  :root {
+    --nav-h: 62px;
+    --fs-base: 1rem;
+  }
+}

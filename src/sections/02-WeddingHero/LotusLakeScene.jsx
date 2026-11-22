@@ -1,0 +1,771 @@
+/**
+ * Realistic Kerala lotus-lake scene — the hero's stand-in until the final 3D
+ * artwork is supplied.
+ *
+ * The scene is split into layers that share one viewBox, so they stack in
+ * perfect alignment and can be revealed in sequence:
+ *   bg    → sky, sun, haze, palm-lined banks, water & reflections
+ *   back  → lotus field behind the boat
+ *   boat  → traditional Kerala vallam (where the 3D couple will sit)
+ *   front → lotus field in front of the boat
+ * <LakeForeground> is a separate soft-focus depth layer.
+ */
+import { seeded } from '../../components/motifs/Botanicals';
+
+export const LAKE = {
+  desktop: {
+    w: 1600,
+    h: 900,
+    horizon: 585,
+    sun: { x: 1120, y: 470 },
+    boat: { x: 1070, y: 742, len: 520 },
+    phW: 300,
+    phH: 34,
+    phFont: 14,
+    seed: 41,
+    farPalms: 22,
+    pads: 200,
+    blooms: 34,
+    emergent: 12,
+    nearPalms: [
+      { x: -110, y: 660, h: 680, lean: 70, frond: 230 },
+      { x: 1490, y: 650, h: 590, lean: -120, frond: 230 },
+      { x: 1610, y: 640, h: 520, lean: -60, frond: 210 },
+      { x: 1350, y: 612, h: 300, lean: -40, frond: 140 },
+    ],
+  },
+  mobile: {
+    w: 900,
+    h: 1600,
+    horizon: 900,
+    sun: { x: 560, y: 760 },
+    boat: { x: 450, y: 1185, len: 600 },
+    phW: 470,
+    phH: 54,
+    phFont: 22,
+    seed: 52,
+    farPalms: 14,
+    pads: 170,
+    blooms: 30,
+    emergent: 10,
+    nearPalms: [
+      { x: -170, y: 960, h: 900, lean: 110, frond: 260 },
+      { x: 950, y: 960, h: 860, lean: -170, frond: 270 },
+      { x: 780, y: 925, h: 420, lean: -50, frond: 170 },
+    ],
+  },
+};
+
+/* ------------------------------------------------------------------ */
+/* Geometry helpers                                                    */
+/* ------------------------------------------------------------------ */
+const bez = (p0, p1, p2, t) => [
+  (1 - t) ** 2 * p0[0] + 2 * (1 - t) * t * p1[0] + t ** 2 * p2[0],
+  (1 - t) ** 2 * p0[1] + 2 * (1 - t) * t * p1[1] + t ** 2 * p2[1],
+];
+const bezAngle = (p0, p1, p2, t) =>
+  Math.atan2(
+    2 * (1 - t) * (p1[1] - p0[1]) + 2 * t * (p2[1] - p1[1]),
+    2 * (1 - t) * (p1[0] - p0[0]) + 2 * t * (p2[0] - p1[0]),
+  );
+const f = (n) => n.toFixed(1);
+
+/** Thin tapered blade from point p in direction a */
+function blade(p, a, len, width, droop) {
+  const tx = p[0] + Math.cos(a) * len;
+  const ty = p[1] + Math.sin(a) * len + droop;
+  const mx = p[0] + Math.cos(a) * len * 0.5;
+  const my = p[1] + Math.sin(a) * len * 0.5 + droop * 0.3;
+  const nx = -Math.sin(a) * width;
+  const ny = Math.cos(a) * width;
+  return `M${f(p[0])} ${f(p[1])}Q${f(mx + nx)} ${f(my + ny)} ${f(tx)} ${f(ty)}Q${f(mx - nx)} ${f(my - ny)} ${f(p[0])} ${f(p[1])}Z`;
+}
+
+/** Coconut palm: tapering ringed trunk + crown of drooping fronds */
+function buildPalm({ x, y, h, lean, frond, detail, rnd }) {
+  const B = [x, y];
+  const C = [x + lean * 0.15 + (rnd() - 0.5) * 30, y - h * 0.55];
+  const T = [x + lean, y - h];
+  const w0 = detail ? Math.max(10, h * 0.045) : Math.max(3, h * 0.04);
+  const w1 = w0 * 0.55;
+  const left = [];
+  const right = [];
+  for (let i = 0; i <= 14; i++) {
+    const t = i / 14;
+    const p = bez(B, C, T, t);
+    const a = bezAngle(B, C, T, t) + Math.PI / 2;
+    const w = (w0 + (w1 - w0) * t) / 2;
+    left.push(`${f(p[0] + Math.cos(a) * w)} ${f(p[1] + Math.sin(a) * w)}`);
+    right.unshift(`${f(p[0] - Math.cos(a) * w)} ${f(p[1] - Math.sin(a) * w)}`);
+  }
+  const trunk = `M${left.join('L')}L${right.join('L')}Z`;
+
+  const rings = [];
+  if (detail) {
+    for (let t = 0.04; t < 0.98; t += 0.028) {
+      const p = bez(B, C, T, t);
+      const a = bezAngle(B, C, T, t) + Math.PI / 2;
+      const w = (w0 + (w1 - w0) * t) / 2;
+      rings.push(`M${f(p[0] + Math.cos(a) * w)} ${f(p[1] + Math.sin(a) * w)}L${f(p[0] - Math.cos(a) * w)} ${f(p[1] - Math.sin(a) * w)}`);
+    }
+  }
+
+  const fronds = [];
+  const n = detail ? 15 : 9;
+  for (let i = 0; i < n; i++) {
+    const a = -Math.PI + (Math.PI * 2 * i) / n + (rnd() - 0.5) * 0.35;
+    const down = Math.sin(a) > 0.2;
+    const L = frond * (0.75 + rnd() * 0.35) * (down ? 0.7 : 1) * (0.55 + 0.45 * Math.abs(Math.cos(a)));
+    const dir = [Math.cos(a), Math.sin(a) * 0.55];
+    const P1 = [T[0] + dir[0] * L * 0.45, T[1] + dir[1] * L * 0.45 - L * (down ? 0.05 : 0.32)];
+    const P2 = [T[0] + dir[0] * L, T[1] + dir[1] * L + L * (down ? 0.6 : 0.38)];
+    const leaflets = [];
+    const steps = detail ? 22 : 9;
+    for (let k = 1; k <= steps; k++) {
+      const t = 0.08 + (k / steps) * 0.9;
+      const p = bez(T, P1, P2, t);
+      const ang = bezAngle(T, P1, P2, t);
+      const ll = (L * 0.3 * Math.pow(Math.sin(Math.PI * Math.min(t + 0.1, 1)), 0.7) + 4) * (0.85 + rnd() * 0.3);
+      const wd = detail ? 2 + rnd() * 1.4 : 1.4;
+      leaflets.push(blade(p, ang - 1.2 - rnd() * 0.25, ll, wd, ll * 0.45));
+      leaflets.push(blade(p, ang + 1.2 + rnd() * 0.25, ll, wd, ll * 0.5));
+    }
+    fronds.push({
+      rachis: `M${f(T[0])} ${f(T[1])}Q${f(P1[0])} ${f(P1[1])} ${f(P2[0])} ${f(P2[1])}`,
+      leaflets: leaflets.join(''),
+      shade: rnd(),
+    });
+  }
+  const nuts = detail
+    ? Array.from({ length: 5 }, () => [T[0] + (rnd() - 0.5) * w0 * 2.2, T[1] + 6 + rnd() * w0 * 1.2, w0 * (0.45 + rnd() * 0.15)])
+    : [];
+  return { trunk, rings: rings.join(''), fronds, nuts, top: T };
+}
+
+/**
+ * Painterly coconut palm (reference: hand-painted Kerala invitation art).
+ * Long arching fronds with many slender, drooping two-tone leaflets, a few
+ * dry hanging fronds, a lit ringed trunk with a flared base and a cluster of
+ * coconuts under the crown. Uses its OWN seeded random source so the rest of
+ * the lake (pads, blooms…) keeps exactly the same layout.
+ */
+function buildCoconutPalm({ x, y, h, lean, frond, detail }, r) {
+  const B = [x, y];
+  const C = [x + lean * 0.12 + (r() - 0.5) * 24, y - h * 0.55];
+  const T = [x + lean, y - h];
+  const w0 = detail ? Math.max(12, h * 0.05) : Math.max(3, h * 0.04);
+  const w1 = w0 * 0.58;
+  const width = (t) => (w0 + (w1 - w0) * t + (t < 0.07 ? (0.07 - t) * w0 * 6 : 0)) / 2;
+  const edge = (t, side) => {
+    const p = bez(B, C, T, t);
+    const a = bezAngle(B, C, T, t) + Math.PI / 2;
+    const w = width(t) * side;
+    return [p[0] + Math.cos(a) * w, p[1] + Math.sin(a) * w];
+  };
+  const L = [];
+  const R = [];
+  for (let i = 0; i <= 24; i++) {
+    const t = i / 24;
+    L.push(edge(t, 1));
+    R.unshift(edge(t, -1));
+  }
+  const pts = (arr) => arr.map((p) => `${f(p[0])} ${f(p[1])}`).join('L');
+  const trunk = `M${pts(L)}L${pts(R)}Z`;
+  // lit side of the trunk: a narrow band along one edge
+  const litL = [];
+  const litR = [];
+  for (let i = 0; i <= 24; i++) {
+    const t = i / 24;
+    litL.push(edge(t, -0.15));
+    litR.unshift(edge(t, -0.85));
+  }
+  const lit = `M${pts(litL)}L${pts(litR)}Z`;
+
+  // irregular growth rings, slightly curved
+  const rings = [];
+  if (detail) {
+    for (let t = 0.05; t < 0.97; t += 0.018 + r() * 0.012) {
+      const a = edge(t, 1);
+      const b = edge(t, -1);
+      const sag = width(t) * 0.35;
+      rings.push(`M${f(a[0])} ${f(a[1])}Q${f((a[0] + b[0]) / 2)} ${f((a[1] + b[1]) / 2 + sag)} ${f(b[0])} ${f(b[1])}`);
+    }
+  }
+
+  const fronds = [];
+  const n = detail ? 17 : 9;
+  for (let i = 0; i < n; i++) {
+    const a = -Math.PI + (Math.PI * 2 * i) / n + (r() - 0.5) * 0.3;
+    const sideways = Math.abs(Math.cos(a));
+    const down = Math.sin(a) > 0.35;
+    const len = frond * (0.85 + r() * 0.35) * (down ? 0.72 : 1) * (0.6 + 0.4 * sideways);
+    const dir = [Math.cos(a), Math.sin(a) * 0.45];
+    // rachis rises out of the crown, arches over and droops towards the tip
+    const P1 = [T[0] + dir[0] * len * 0.5, T[1] + dir[1] * len * 0.5 - len * (down ? 0.08 : 0.36)];
+    const P2 = [T[0] + dir[0] * len, T[1] + dir[1] * len + len * (down ? 0.7 : 0.45)];
+    const steps = detail ? 28 : 10;
+    const upper = [];
+    const lower = [];
+    for (let k = 1; k <= steps; k++) {
+      const t = 0.06 + (k / steps) * 0.92;
+      const p = bez(T, P1, P2, t);
+      const ang = bezAngle(T, P1, P2, t);
+      const ll = (len * 0.3 * Math.pow(Math.sin(Math.PI * Math.min(t + 0.08, 1)), 0.7) + 3) * (0.88 + r() * 0.24);
+      const wd = detail ? 2.4 + r() * 1.4 : 1.4;
+      // leaflets hang under gravity: heavy droop, more towards the tip
+      const droop = ll * (0.18 + t * 0.32);
+      upper.push(blade(p, ang - 0.78 - r() * 0.18, ll, wd, droop * 0.7));
+      lower.push(blade(p, ang + 0.78 + r() * 0.18, ll, wd, droop));
+    }
+    fronds.push({
+      rachis: `M${f(T[0])} ${f(T[1])}Q${f(P1[0])} ${f(P1[1])} ${f(P2[0])} ${f(P2[1])}`,
+      upper: upper.join(''),
+      lower: lower.join(''),
+      back: r() < 0.45,
+      tone: r(),
+    });
+  }
+
+  // a couple of old, dry fronds hanging against the trunk
+  const dry = [];
+  if (detail) {
+    for (let i = 0; i < 2; i++) {
+      const s = i ? 1 : -1;
+      const len = frond * (0.55 + r() * 0.15);
+      const P1 = [T[0] + s * len * 0.25, T[1] + len * 0.1];
+      const P2 = [T[0] + s * len * 0.32, T[1] + len * 0.95];
+      const leaves = [];
+      for (let k = 1; k <= 16; k++) {
+        const t = 0.1 + (k / 16) * 0.85;
+        const p = bez(T, P1, P2, t);
+        const ang = bezAngle(T, P1, P2, t);
+        const ll = len * 0.18 * (0.8 + r() * 0.4);
+        leaves.push(blade(p, ang - 0.5, ll, 1.2, ll * 0.4));
+        leaves.push(blade(p, ang + 0.5, ll, 1.2, ll * 0.4));
+      }
+      dry.push({ rachis: `M${f(T[0])} ${f(T[1])}Q${f(P1[0])} ${f(P1[1])} ${f(P2[0])} ${f(P2[1])}`, leaves: leaves.join('') });
+    }
+  }
+
+  const nuts = detail
+    ? Array.from({ length: 7 }, (_, i) => {
+        const ang = (i / 7) * Math.PI * 2;
+        return [T[0] + Math.cos(ang) * w0 * 0.9 + (r() - 0.5) * 4, T[1] + w0 * 0.55 + Math.sin(ang) * w0 * 0.45 + r() * 3, w0 * (0.42 + r() * 0.12), r()];
+      })
+    : [];
+  return { trunk, lit, rings: rings.join(''), fronds, dry, nuts, top: T, w0 };
+}
+
+/** Simple string hash → seed, so each palm has its own stable randomness */
+const palmSeed = (p, variant) => Math.abs(Math.round(p.x * 7.13 + p.y * 3.71 + p.h * 1.37 + (variant === 'mobile' ? 977 : 0))) + 11;
+
+/** Build all geometry for a composition once (cached) */
+const cache = new Map();
+function buildScene(variant) {
+  if (cache.has(variant)) return cache.get(variant);
+  const C = LAKE[variant];
+  const { w, h, horizon } = C;
+  const rnd = seeded(C.seed);
+
+  // Distant vegetation: overlapping canopy blobs in two depths
+  const canopyFar = Array.from({ length: Math.round(w / 18) }, (_, i) => {
+    const r = 14 + rnd() * 22;
+    return [i * 18 + rnd() * 10, horizon - r * 0.55 - rnd() * 10, r];
+  });
+  const canopyNear = Array.from({ length: Math.round(w / 34) }, (_, i) => {
+    const r = 18 + rnd() * 26;
+    return [i * 34 + rnd() * 20, horizon - r * 0.35 + 4, r];
+  });
+
+  const farPalms = Array.from({ length: C.farPalms }, (_, i) => {
+    const x = (i + rnd() * 0.9) * (w / C.farPalms);
+    const ph = 70 + rnd() * 90;
+    const args = { x, y: horizon - 6, h: ph, lean: (rnd() - 0.5) * 50, frond: ph * 0.45, detail: false };
+    buildPalm({ ...args, rnd }); // consume the shared random stream exactly as before (keeps the lake layout)
+    return buildCoconutPalm(args, seeded(palmSeed(args, variant)));
+  });
+
+  const nearPalms = C.nearPalms.map((p) => {
+    buildPalm({ ...p, detail: true, rnd }); // keep the shared random stream unchanged
+    return buildCoconutPalm({ ...p, detail: true }, seeded(palmSeed(p, variant)));
+  });
+
+  // Lotus pads in perspective
+  const pads = Array.from({ length: C.pads }, () => {
+    const t = Math.pow(rnd(), 1.55);
+    const y = horizon + 10 + t * (h - horizon);
+    return {
+      x: rnd() * (w + 160) - 80,
+      y,
+      r: 5 + t * (variant === 'mobile' ? 120 : 105) + rnd() * 10,
+      n: rnd() * Math.PI * 2,
+      g: Math.floor(rnd() * 3),
+      tilt: 0.3 + t * 0.12,
+    };
+  }).sort((a, b) => a.y - b.y);
+
+  // Upright (emergent) lotus leaves standing above the water
+  const emergent = Array.from({ length: C.emergent }, () => {
+    const t = 0.25 + rnd() * 0.6;
+    const y = horizon + t * (h - horizon);
+    return { x: rnd() * w, y, r: 14 + t * 60, stem: 20 + t * 70, rot: (rnd() - 0.5) * 50, g: Math.floor(rnd() * 3) };
+  });
+
+  const blooms = Array.from({ length: C.blooms }, () => {
+    const t = Math.pow(rnd(), 1.25);
+    const y = horizon + 14 + t * (h - horizon) * 0.9;
+    const kind = rnd();
+    return {
+      x: rnd() * w,
+      y,
+      s: 0.12 + t * 0.6,
+      type: kind < 0.5 ? 'pink' : kind < 0.82 ? 'white' : 'bud',
+      stem: 20 + t * 80,
+    };
+  }).sort((a, b) => a.y - b.y);
+
+  // Keep clear water around the boat so the couple stays fully visible
+  const { boat } = C;
+  const clear = (x, y, pad = 0) =>
+    Math.abs(x - boat.x) < boat.len * 0.58 + pad && y > boat.y - boat.len * 0.05 && y < boat.y + boat.len * 0.16;
+  const scene = {
+    C,
+    canopyFar,
+    canopyNear,
+    farPalms,
+    nearPalms,
+    pads: pads.filter((p) => !clear(p.x, p.y, p.r * 0.6)),
+    emergent: emergent.filter((e) => !clear(e.x, e.y, e.r) && !(Math.abs(e.x - boat.x) < boat.len * 0.6 && e.y > boat.y)),
+    blooms: blooms.filter((b) => !clear(b.x, b.y)),
+  };
+  cache.set(variant, scene);
+  return scene;
+}
+
+/* ------------------------------------------------------------------ */
+/* Drawing components                                                  */
+/* ------------------------------------------------------------------ */
+function Palm({ palm, far, id }) {
+  if (far) {
+    return (
+      <g>
+        <path d={palm.trunk} fill="#8f9a84" />
+        {palm.fronds.map((fr, i) => (
+          <g key={i} fill={fr.tone > 0.5 ? '#8c9c80' : '#7f9174'}>
+            <path d={fr.upper} />
+            <path d={fr.lower} />
+          </g>
+        ))}
+      </g>
+    );
+  }
+  // two-tone painted greens: [upper side, under side, rachis]
+  const tones = [
+    ['#86ad55', '#3f6332', '#c4bd7a'],
+    ['#79a14c', '#36592c', '#b5b06c'],
+    ['#94b862', '#476d37', '#cdc485'],
+  ];
+  const frond = (fr, i, dim) => {
+    const [up, low, rib] = tones[Math.floor(fr.tone * 3) % 3];
+    return (
+      <g key={i} opacity={dim ? 0.92 : 1}>
+        <path d={fr.lower} fill={dim ? '#46633a' : low} stroke="#22381f" strokeWidth=".55" strokeOpacity=".45" />
+        <path d={fr.upper} fill={dim ? '#6f8f4f' : up} stroke="#22381f" strokeWidth=".55" strokeOpacity=".4" />
+        <path d={fr.rachis} stroke={rib} strokeWidth="2.4" fill="none" strokeLinecap="round" />
+      </g>
+    );
+  };
+  return (
+    <g>
+      {palm.fronds.filter((fr) => fr.back).map((fr, i) => frond(fr, `b${i}`, true))}
+      {palm.dry.map((d, i) => (
+        <g key={`d${i}`}>
+          <path d={d.leaves} fill="#9a8556" stroke="#5e4c2c" strokeWidth=".4" strokeOpacity=".4" />
+          <path d={d.rachis} stroke="#7d6a45" strokeWidth="2" fill="none" />
+        </g>
+      ))}
+      <path d={palm.trunk} fill={`url(#${id('trunk')})`} />
+      <path d={palm.lit} fill="#d8c9a8" opacity=".28" />
+      <path d={palm.rings} stroke="#4e4030" strokeWidth="1.1" fill="none" opacity=".5" />
+      {palm.nuts.map(([x, y, rr, t], i) => (
+        <g key={`n${i}`}>
+          <circle cx={x} cy={y} r={rr} fill={t > 0.6 ? '#a08a3e' : t > 0.3 ? '#7f8a3a' : '#6d7a33'} stroke="#4a4a22" strokeWidth=".8" />
+          <circle cx={x - rr * 0.3} cy={y - rr * 0.35} r={rr * 0.35} fill="#e8dda0" opacity=".35" />
+        </g>
+      ))}
+      {palm.fronds.filter((fr) => !fr.back).map((fr, i) => frond(fr, `f${i}`, false))}
+    </g>
+  );
+}
+
+function Pad({ p, id }) {
+  const ry = p.r * p.tilt;
+  const a = p.n;
+  const x1 = p.x + Math.cos(a - 0.17) * p.r;
+  const y1 = p.y + Math.sin(a - 0.17) * ry;
+  const x2 = p.x + Math.cos(a + 0.17) * p.r;
+  const y2 = p.y + Math.sin(a + 0.17) * ry;
+  const d = `M${f(p.x)} ${f(p.y)}L${f(x1)} ${f(y1)}A${f(p.r)} ${f(ry)} 0 1 0 ${f(x2)} ${f(y2)}Z`;
+  return (
+    <g>
+      {p.r > 12 && <ellipse cx={p.x + p.r * 0.04} cy={p.y + ry * 0.28} rx={p.r * 1.02} ry={ry} fill="#2f4536" opacity=".28" />}
+      <path d={d} fill={`url(#${id(`pad${p.g}`)})`} />
+      {p.r > 26 && (
+        <g stroke="#e4ecd6" strokeWidth={Math.max(0.6, p.r / 90)} opacity=".18">
+          {Array.from({ length: 9 }, (_, i) => {
+            const ang = a + 0.4 + (i / 9) * (Math.PI * 2 - 0.8);
+            return <path key={i} d={`M${f(p.x)} ${f(p.y)}L${f(p.x + Math.cos(ang) * p.r * 0.9)} ${f(p.y + Math.sin(ang) * ry * 0.9)}`} />;
+          })}
+        </g>
+      )}
+      {p.r > 40 && (
+        <path
+          d={`M${f(p.x - p.r * 0.9)} ${f(p.y - ry * 0.25)}A${f(p.r * 0.95)} ${f(ry * 0.95)} 0 0 1 ${f(p.x + p.r * 0.9)} ${f(p.y - ry * 0.25)}`}
+          stroke="#c8d6b2"
+          strokeWidth="1.4"
+          fill="none"
+          opacity=".35"
+        />
+      )}
+    </g>
+  );
+}
+
+function Emergent({ e, id }) {
+  return (
+    <g>
+      <path d={`M${f(e.x)} ${f(e.y)}q${f(e.r * 0.1)} ${f(-e.stem * 0.5)} 0 ${f(-e.stem)}`} stroke="#4f6a43" strokeWidth={Math.max(1.5, e.r / 22)} fill="none" />
+      <g transform={`translate(${f(e.x)} ${f(e.y - e.stem)}) rotate(${f(e.rot)})`}>
+        <ellipse rx={e.r} ry={e.r * 0.5} fill={`url(#${id(`pad${e.g}`)})`} />
+        <ellipse rx={e.r * 0.82} ry={e.r * 0.32} cy={-e.r * 0.06} fill="#3f5a38" opacity=".35" />
+        <path d={`M${-e.r} 0Q0 ${-e.r * 0.62} ${e.r} 0`} stroke="#cddbb6" strokeWidth="1.2" fill="none" opacity=".45" />
+      </g>
+    </g>
+  );
+}
+
+/** Lotus bloom with gradient petals (pink / white) or a closed bud */
+export function LakeBloom({ x, y, s, type, stem, id }) {
+  const fill = type === 'white' ? `url(#${id('petalW')})` : `url(#${id('petalP')})`;
+  const back = type === 'white' ? '#e6e8d9' : '#c98089';
+  const line = type === 'white' ? 'rgba(160,170,140,.55)' : 'rgba(150,70,80,.35)';
+  return (
+    <g transform={`translate(${f(x)} ${f(y)})`}>
+      <path d={`M0 0q${f(3 * s)} ${f(stem * 0.5)} 0 ${f(stem)}`} stroke="#4f6a43" strokeWidth={Math.max(1.2, 5 * s)} fill="none" />
+      <g transform={`scale(${s}) translate(-60 -70)`} stroke={line} strokeWidth="1" strokeLinejoin="round">
+        {type === 'bud' ? (
+          <>
+            <path d="M60 72C44 60 46 30 60 4c14 26 16 56 0 68Z" fill={`url(#${id('petalP')})`} />
+            <path d="M60 72C52 60 52 34 60 14" fill="none" stroke="rgba(150,70,80,.4)" />
+            <path d="M48 70c4 6 20 6 24 0" fill="#5b7a4c" stroke="none" />
+          </>
+        ) : (
+          <>
+            <path d="M60 66C40 62 16 60 2 64c12 10 38 12 58 2Z" fill={back} />
+            <path d="M60 66c20-4 44-6 58-2-12 10-38 12-58 2Z" fill={back} />
+            <path d="M60 66C44 50 28 40 12 36c2 18 22 30 48 30Z" fill={fill} />
+            <path d="M60 66c16-16 32-26 48-30-2 18-22 30-48 30Z" fill={fill} />
+            <ellipse cx="60" cy="58" rx="12" ry="5" fill="#e3c25e" stroke="#c6a03f" />
+            <path d="M60 66C48 52 44 34 47 16c9 9 15 24 13 50Z" fill={fill} />
+            <path d="M60 66c12-14 16-32 13-50-9 9-15 24-13 50Z" fill={fill} />
+            <path d="M60 68C53 50 53 28 60 8c7 20 7 42 0 60Z" fill={fill} />
+            <path d="M42 70c10 5 26 5 36 0" fill="#5b7a4c" stroke="none" />
+          </>
+        )}
+      </g>
+    </g>
+  );
+}
+
+/** Shared <defs> for one layer (ids are namespaced per variant + layer) */
+function Defs({ id, C }) {
+  return (
+    <defs>
+      <linearGradient id={id('sky')} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#bccdc9" />
+        <stop offset=".35" stopColor="#dfe3d7" />
+        <stop offset=".7" stopColor="#f3e5cd" />
+        <stop offset="1" stopColor="#f8dcbc" />
+      </linearGradient>
+      <radialGradient id={id('sun')} cx=".5" cy=".5" r=".5">
+        <stop offset="0" stopColor="#fffdf6" />
+        <stop offset=".18" stopColor="#fff3d9" stopOpacity=".95" />
+        <stop offset=".55" stopColor="#f9e2bf" stopOpacity=".45" />
+        <stop offset="1" stopColor="#f8dcbc" stopOpacity="0" />
+      </radialGradient>
+      <linearGradient id={id('water')} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#ece2cb" />
+        <stop offset=".12" stopColor="#c9cfb9" />
+        <stop offset=".5" stopColor="#8fa28f" />
+        <stop offset="1" stopColor="#5f7566" />
+      </linearGradient>
+      <linearGradient id={id('haze')} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#f8efe0" stopOpacity="0" />
+        <stop offset=".6" stopColor="#f8efe0" stopOpacity=".55" />
+        <stop offset="1" stopColor="#f8efe0" stopOpacity="0" />
+      </linearGradient>
+      <linearGradient id={id('trunk')} x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stopColor="#5a4b3b" />
+        <stop offset=".3" stopColor="#8d7c63" />
+        <stop offset=".55" stopColor="#b09f82" />
+        <stop offset="1" stopColor="#4f4132" />
+      </linearGradient>
+      {[
+        ['#86a271', '#56723f'],
+        ['#7a9866', '#48633a'],
+        ['#93ab7c', '#5f7b4b'],
+      ].map(([c0, c1], i) => (
+        <radialGradient key={i} id={id(`pad${i}`)} cx=".45" cy=".4" r=".65">
+          <stop offset="0" stopColor={c0} />
+          <stop offset="1" stopColor={c1} />
+        </radialGradient>
+      ))}
+      <linearGradient id={id('petalP')} x1="0" y1="1" x2="0" y2="0">
+        <stop offset="0" stopColor="#f7e7e3" />
+        <stop offset=".5" stopColor="#ebbcbc" />
+        <stop offset="1" stopColor="#d68a93" />
+      </linearGradient>
+      <linearGradient id={id('petalW')} x1="0" y1="1" x2="0" y2="0">
+        <stop offset="0" stopColor="#e3ead6" />
+        <stop offset=".45" stopColor="#fbfaf4" />
+        <stop offset="1" stopColor="#ffffff" />
+      </linearGradient>
+      <linearGradient id={id('hull')} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#7a5537" />
+        <stop offset=".55" stopColor="#5a3d26" />
+        <stop offset="1" stopColor="#3a2616" />
+      </linearGradient>
+      <linearGradient id={id('reflFade')} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#fff" stopOpacity=".55" />
+        <stop offset="1" stopColor="#fff" stopOpacity="0" />
+      </linearGradient>
+      <mask id={id('reflMask')}>
+        <rect x="0" y={C.horizon} width={C.w} height={C.h - C.horizon} fill={`url(#${id('reflFade')})`} />
+      </mask>
+      <filter id={id('blur2')} x="-10%" y="-10%" width="120%" height="120%">
+        <feGaussianBlur stdDeviation="2" />
+      </filter>
+      <filter id={id('blur8')} x="-30%" y="-30%" width="160%" height="160%">
+        <feGaussianBlur stdDeviation="14" />
+      </filter>
+    </defs>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Layers                                                              */
+/* ------------------------------------------------------------------ */
+function BackgroundLayer({ S, id }) {
+  const { C, canopyFar, canopyNear, farPalms, nearPalms } = S;
+  const { w, h, horizon, sun } = C;
+  const banks = (
+    <>
+      {canopyFar.map(([x, y, r], i) => (
+        <circle key={`cf${i}`} cx={x} cy={y} r={r} fill={i % 3 ? '#a3ae94' : '#97a389'} />
+      ))}
+      {farPalms.map((p, i) => (
+        <Palm key={`fp${i}`} palm={p} far />
+      ))}
+      {canopyNear.map(([x, y, r], i) => (
+        <circle key={`cn${i}`} cx={x} cy={y} r={r} fill={i % 2 ? '#7d8f6c' : '#71845f'} />
+      ))}
+    </>
+  );
+  return (
+    <>
+      {/* Sky */}
+      <rect width={w} height={horizon + 30} fill={`url(#${id('sky')})`} />
+      <circle cx={sun.x} cy={sun.y} r={w * 0.3} fill={`url(#${id('sun')})`} />
+      <g fill="#ffffff" opacity=".55" filter={`url(#${id('blur8')})`}>
+        <ellipse cx={w * 0.18} cy={h * 0.12} rx={w * 0.18} ry="26" />
+        <ellipse cx={w * 0.55} cy={h * 0.08} rx={w * 0.22} ry="20" />
+        <ellipse cx={w * 0.82} cy={h * 0.2} rx={w * 0.14} ry="18" />
+        <ellipse cx={w * 0.4} cy={h * 0.27} rx={w * 0.12} ry="12" />
+      </g>
+      {/* Sun rays */}
+      <g fill="#fffaf0" opacity=".14" filter={`url(#${id('blur8')})`}>
+        {[-0.5, -0.2, 0.15, 0.45].map((k, i) => (
+          <path key={i} d={`M${sun.x} ${sun.y}L${sun.x + k * w - 60} ${h}L${sun.x + k * w + 40} ${h}Z`} />
+        ))}
+      </g>
+      {/* Distant birds */}
+      <g stroke="#6d7466" strokeWidth="1.6" fill="none" opacity=".6">
+        <path d={`M${w * 0.3} ${h * 0.2}q6-6 12 0q6-6 12 0`} />
+        <path d={`M${w * 0.34} ${h * 0.17}q5-5 10 0q5-5 10 0`} />
+        <path d={`M${w * 0.27} ${h * 0.16}q4-4 8 0q4-4 8 0`} />
+      </g>
+
+      {/* Palm-lined far bank */}
+      <g>{banks}</g>
+      <rect y={horizon - 150} width={w} height="170" fill={`url(#${id('haze')})`} />
+
+      {/* Water */}
+      <rect y={horizon} width={w} height={h - horizon} fill={`url(#${id('water')})`} />
+      {/* Reflections of the bank */}
+      <g mask={`url(#${id('reflMask')})`}>
+        <g transform={`translate(0 ${2 * horizon}) scale(1 -1)`} opacity=".42" filter={`url(#${id('blur2')})`}>
+          {banks}
+          {nearPalms.map((p, i) => (
+            <Palm key={`rp${i}`} palm={p} id={id} />
+          ))}
+        </g>
+      </g>
+      {/* Sun glitter on the water */}
+      <ellipse cx={sun.x} cy={horizon + 40} rx={w * 0.08} ry="60" fill="#fff6e2" opacity=".35" filter={`url(#${id('blur8')})`} />
+      <g className="lake-shimmer" stroke="#fffaf0" strokeLinecap="round">
+        {Array.from({ length: 14 }, (_, i) => {
+          const y = horizon + 8 + i * 7;
+          const len = 90 - i * 4;
+          return <path key={i} d={`M${sun.x - len / 2 + ((i * 37) % 50) - 25} ${y}h${len}`} strokeWidth={1.6 - i * 0.06} opacity={0.7 - i * 0.03} />;
+        })}
+      </g>
+
+      {/* Near-bank greenery & framing coconut palms */}
+      <path
+        d={`M-20 ${horizon + 40}Q${w * 0.08} ${horizon - 40} ${w * 0.2} ${horizon + 10}L${w * 0.2} ${horizon + 40}Z`}
+        fill="#4b6342"
+      />
+      <path
+        d={`M${w + 20} ${horizon + 50}Q${w * 0.9} ${horizon - 50} ${w * 0.76} ${horizon + 8}L${w * 0.76} ${horizon + 40}Z`}
+        fill="#4b6342"
+      />
+      {nearPalms.map((p, i) => (
+        <Palm key={`np${i}`} palm={p} id={id} />
+      ))}
+    </>
+  );
+}
+
+function PadsLayer({ S, id, front }) {
+  const { C, pads, emergent, blooms } = S;
+  const cut = C.boat.y + 6;
+  const sel = (y) => (front ? y > cut : y <= cut);
+  return (
+    <>
+      {pads.filter((p) => sel(p.y)).map((p, i) => (
+        <Pad key={i} p={p} id={id} />
+      ))}
+      {emergent.filter((e) => sel(e.y)).map((e, i) => (
+        <Emergent key={`e${i}`} e={e} id={id} />
+      ))}
+      {blooms.filter((b) => sel(b.y)).map((b, i) => (
+        <LakeBloom key={`b${i}`} x={b.x} y={b.y - b.stem * 0.2} s={b.s} type={b.type} stem={b.stem * 0.2} id={id} />
+      ))}
+    </>
+  );
+}
+
+/** Traditional Kerala vallam with a draped Kasavu cloth (seat for the couple) */
+function BoatLayer({ S, id, image }) {
+  const { x, y, len } = S.C.boat;
+  const h = len * 0.085;
+  const L = -len / 2;
+  const R = len / 2;
+  const hull = `M${L} ${-h * 1.5}C${L + len * 0.09} ${h * 0.25} ${L + len * 0.25} ${h} 0 ${h}S${R - len * 0.09} ${h * 0.25} ${R} ${-h * 1.5}C${R - len * 0.07} ${-h * 0.55} ${R - len * 0.2} ${-h * 0.25} 0 ${-h * 0.25}S${L + len * 0.07} ${-h * 0.55} ${L} ${-h * 1.5}Z`;
+  const rim = `M${L} ${-h * 1.5}C${L + len * 0.07} ${-h * 0.55} ${L + len * 0.2} ${-h * 0.25} 0 ${-h * 0.25}S${R - len * 0.07} ${-h * 0.55} ${R} ${-h * 1.5}`;
+  const inner = `M${L + len * 0.06} ${-h * 0.9}C${L + len * 0.2} ${-h * 0.45} ${L + len * 0.32} ${-h * 0.62} 0 ${-h * 0.62}S${R - len * 0.2} ${-h * 0.45} ${R - len * 0.06} ${-h * 0.9}C${R - len * 0.2} ${-h * 0.2} ${R - len * 0.32} ${-h * 0.15} 0 ${-h * 0.15}S${L + len * 0.2} ${-h * 0.2} ${L + len * 0.06} ${-h * 0.9}Z`;
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      {/* ripples */}
+      <g className="lake-ripples" fill="none" stroke="#f4efe0">
+        <ellipse rx={len * 0.56} ry={h * 1.1} cy={h * 0.9} strokeWidth="1.4" opacity=".35" />
+        <ellipse rx={len * 0.66} ry={h * 1.5} cy={h * 1.1} strokeWidth="1" opacity=".22" />
+      </g>
+      {/* reflection */}
+      <path d={hull} transform={`translate(0 ${h * 2.2}) scale(1 -0.7)`} fill="#2f2316" opacity=".25" filter={`url(#${id('blur2')})`} />
+      {image ? (
+        /* Supplied artwork: boat + couple (transparent PNG, ~2.16:1), hull resting on the waterline */
+        <g className="lake-boat">
+          <image href={image} x={-len * 0.6} y={h - (len * 1.2) / 2.16 * 0.97} width={len * 1.2} height={(len * 1.2) / 2.16} preserveAspectRatio="xMidYMax meet" />
+        </g>
+      ) : (
+      <g className="lake-boat">
+        <path d={hull} fill={`url(#${id('hull')})`} />
+        <path d={inner} fill="#3b2817" />
+        {/* draped Kasavu cloth on the seat */}
+        <path
+          d={`M${-len * 0.14} ${-h * 0.55}Q0 ${-h * 1.1} ${len * 0.14} ${-h * 0.55}L${len * 0.12} ${-h * 0.2}Q0 ${-h * 0.45} ${-len * 0.12} ${-h * 0.2}Z`}
+          fill="#f6f0e2"
+        />
+        <path d={`M${-len * 0.12} ${-h * 0.24}Q0 ${-h * 0.48} ${len * 0.12} ${-h * 0.24}`} stroke="#b89a62" strokeWidth="3" fill="none" />
+        {/* plank lines */}
+        <path d={`M${L + len * 0.05} ${-h * 0.95}C${L + len * 0.2} ${h * 0.25} ${R - len * 0.2} ${h * 0.25} ${R - len * 0.05} ${-h * 0.95}`} stroke="#8a6646" strokeWidth="1.4" fill="none" opacity=".7" />
+        <path d={`M${L + len * 0.12} ${-h * 0.4}C${L + len * 0.25} ${h * 0.6} ${R - len * 0.25} ${h * 0.6} ${R - len * 0.12} ${-h * 0.4}`} stroke="#2e1f12" strokeWidth="1.2" fill="none" opacity=".5" />
+        <path d={rim} stroke="#b48d62" strokeWidth="3" fill="none" />
+        {/* prow & stern posts */}
+        <path d={`M${L + 4} ${-h * 1.5}l-6 ${-h * 0.9}`} stroke="#4a3220" strokeWidth="5" strokeLinecap="round" />
+        <path d={`M${R - 4} ${-h * 1.5}l6 ${-h * 0.9}`} stroke="#4a3220" strokeWidth="5" strokeLinecap="round" />
+        {/* Placeholder label marking where the 3D couple will sit */}
+        <g className="lake-ph" transform={`translate(0 ${-h * 3.4})`}>
+          <rect x={-S.C.phW / 2} y={-S.C.phH / 2} width={S.C.phW} height={S.C.phH} rx={S.C.phH / 2} fill="rgba(248,245,235,.88)" stroke="#b89a62" strokeDasharray="4 3" />
+          <circle cx={-S.C.phW / 2 + S.C.phH * 0.55} r={S.C.phH * 0.12} fill="#c48b83" />
+          <text x={S.C.phH * 0.2} y={S.C.phH * 0.12} textAnchor="middle" fontFamily="Manrope, sans-serif" fontSize={S.C.phFont} fill="#2f4331">
+            Placeholder · 3D couple artwork
+          </text>
+        </g>
+        {/* lotus garland along the rim */}
+        {[-0.36, -0.27, 0.27, 0.36].map((t, i) => (
+          <LakeBloom key={t} x={t * len} y={-h * 0.75} s={0.2} type={i % 2 ? 'white' : 'pink'} stem={0} id={id} />
+        ))}
+      </g>
+      )}
+    </g>
+  );
+}
+
+/**
+ * One layer of the lake scene.
+ * @param {'desktop'|'mobile'} variant
+ * @param {'bg'|'back'|'boat'|'front'} layer
+ * @param {string} [boatImage] optional boat-and-couple artwork that replaces the drawn boat
+ */
+export function LotusLakeLayer({ variant, layer, className = '', boatImage }) {
+  const S = buildScene(variant);
+  const { w, h } = S.C;
+  const id = (k) => `lake-${variant}-${layer}-${k}`;
+  return (
+    <svg className={className} viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+      <Defs id={id} C={S.C} />
+      {layer === 'bg' && <BackgroundLayer S={S} id={id} />}
+      {layer === 'back' && <PadsLayer S={S} id={id} />}
+      {layer === 'boat' && <BoatLayer S={S} id={id} image={boatImage} />}
+      {layer === 'front' && <PadsLayer S={S} id={id} front />}
+    </svg>
+  );
+}
+
+/** Where the boat sits, as % of the composition — used to place the placeholder tag */
+export function boatPosition(variant) {
+  const { boat, w, h } = LAKE[variant];
+  return { left: (boat.x / w) * 100, top: ((boat.y - boat.len * 0.2) / h) * 100 };
+}
+
+/** Soft-focus foreground lotuses for depth (separate parallax layer) */
+export function LakeForeground({ className = '' }) {
+  const id = (k) => `lake-fg-${k}`;
+  const C = { w: 1600, h: 380, horizon: 0 };
+  return (
+    <svg className={className} viewBox="0 0 1600 380" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+      <Defs id={id} C={C} />
+      <g filter={`url(#${id('blur2')})`}>
+        <g style={{ filter: 'blur(3px)' }}>
+          <Pad p={{ x: 140, y: 370, r: 260, n: 4.3, g: 1, tilt: 0.42 }} id={id} />
+          <Pad p={{ x: 1490, y: 380, r: 280, n: 5.2, g: 0, tilt: 0.42 }} id={id} />
+          <Pad p={{ x: 1150, y: 395, r: 170, n: 3.7, g: 2, tilt: 0.42 }} id={id} />
+          <g className="lake-sway">
+            <LakeBloom x={70} y={250} s={1.5} type="pink" stem={140} id={id} />
+          </g>
+          <g className="lake-sway lake-sway--alt">
+            <LakeBloom x={1420} y={210} s={1.3} type="white" stem={170} id={id} />
+          </g>
+          <g className="lake-sway">
+            <LakeBloom x={1555} y={260} s={0.9} type="bud" stem={140} id={id} />
+          </g>
+        </g>
+      </g>
+      <g className="lake-sway lake-sway--alt">
+        <LakeBloom x={300} y={300} s={0.85} type="white" stem={90} id={id} />
+      </g>
+    </svg>
+  );
+}

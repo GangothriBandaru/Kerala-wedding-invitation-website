@@ -1,0 +1,451 @@
+/* ==========================================================================
+   02 — Wedding Hero: cinematic Kerala lotus lake
+   Desktop: names in the open sky (left), couple in the boat (right).
+   Mobile:  names in the sky (top), couple in the boat (lower centre).
+   ========================================================================== */
+.hero {
+  position: relative;
+  min-height: max(100svh, 640px);
+  display: grid;
+  align-items: center;
+  overflow: hidden;
+  background: #dfe3d7;
+  isolation: isolate;
+}
+
+.hero__media {
+  position: absolute;
+  inset: -6% 0 -6%;
+  z-index: -3;
+  will-change: transform;
+}
+
+/* Every layer shares the same box & crop so they align perfectly */
+.hero__layer {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--hero-focus, 60% 60%);
+  opacity: 0;
+}
+
+/* ---------- Cinematic entrance ---------- */
+/* 1 · the lake environment appears */
+.hero__layer--bg {
+  transform: scale(1.08);
+  transition:
+    opacity 2s var(--ease-out),
+    transform 4s var(--ease-out);
+}
+
+/* 2 · lotus field settles in */
+.hero__layer--back,
+.hero__layer--front {
+  transform: translateY(14px);
+  transition:
+    opacity 1.6s var(--ease-out) 0.6s,
+    transform 2.4s var(--ease-out) 0.6s;
+}
+
+/* 3 · boat & couple glide into view */
+.hero__layer--boat {
+  transform: translateX(3%);
+  transition:
+    opacity 1.8s var(--ease-out) 1.3s,
+    transform 3s var(--ease-out) 1.3s;
+}
+
+.hero.is-ready .hero__layer {
+  opacity: 1;
+  transform: none;
+}
+
+/* Gentle life in the water once visible */
+.lake-boat {
+  animation: bob 7s var(--ease-in-out) infinite alternate;
+}
+
+@keyframes bob {
+  from {
+    transform: translateY(-2px) rotate(-0.25deg);
+  }
+  to {
+    transform: translateY(3px) rotate(0.25deg);
+  }
+}
+
+.lake-ripples ellipse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ripple 6s var(--ease-out) infinite;
+}
+
+.lake-ripples ellipse:nth-child(2) {
+  animation-delay: -3s;
+}
+
+@keyframes ripple {
+  from {
+    transform: scale(0.9);
+    opacity: 0.45;
+  }
+  to {
+    transform: scale(1.15);
+    opacity: 0;
+  }
+}
+
+.lake-shimmer path {
+  animation: shimmer 6s var(--ease-in-out) infinite alternate;
+}
+
+.lake-shimmer path:nth-child(odd) {
+  animation-duration: 8s;
+  animation-delay: -3s;
+}
+
+@keyframes shimmer {
+  from {
+    transform: translateX(-14px);
+  }
+  to {
+    transform: translateX(14px);
+  }
+}
+
+.hero--illustrated .lake-ph {
+  opacity: 0;
+  transition: opacity 1s var(--ease-out) 3.2s;
+}
+
+.hero.is-ready .lake-ph {
+  opacity: 1;
+}
+
+/* Soft ivory light behind the text for contrast against the sky */
+.hero__glow {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background:
+    radial-gradient(ellipse 46% 58% at 24% 42%, rgba(248, 245, 235, 0.86), rgba(248, 245, 235, 0.4) 55%, transparent 76%),
+    linear-gradient(180deg, rgba(248, 245, 235, 0.35), transparent 22%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 2s var(--ease-out) 1.8s;
+}
+
+.hero.is-ready .hero__glow {
+  opacity: 1;
+}
+
+/* ---------- Foreground lotus (separate depth layer) ---------- */
+.hero__fg {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2%;
+  height: 34%;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.hero__fg-art,
+.hero__fg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: bottom;
+  opacity: 0;
+  transform: translateY(30px);
+  transition:
+    opacity 1.6s var(--ease-out) 0.9s,
+    transform 2.6s var(--ease-out) 0.9s;
+}
+
+.hero.is-ready .hero__fg-art,
+.hero.is-ready .hero__fg img {
+  opacity: 1;
+  transform: none;
+}
+
+.lake-sway {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: lotus-sway 8s var(--ease-in-out) infinite alternate;
+}
+
+.lake-sway--alt {
+  animation-duration: 10s;
+  animation-delay: -4s;
+}
+
+@keyframes lotus-sway {
+  from {
+    rotate: -1.5deg;
+  }
+  to {
+    rotate: 1.5deg;
+  }
+}
+
+/* ---------- Drifting petals ---------- */
+.hero__petals {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.hero__petal {
+  position: absolute;
+  top: -40px;
+  left: var(--x);
+  width: var(--size);
+  opacity: 0;
+  animation: petal-drift var(--dur) linear var(--delay) infinite;
+  animation-play-state: paused;
+}
+
+.hero.is-ready .hero__petal {
+  animation-play-state: running;
+}
+
+.hero__petal svg {
+  width: 100%;
+}
+
+@keyframes petal-drift {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  10% {
+    opacity: 0.85;
+  }
+  50% {
+    transform: translate3d(8vw, 50vh, 0) rotate(160deg);
+  }
+  85% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(3vw, 100vh, 0) rotate(320deg);
+  }
+}
+
+/* ---------- Text ---------- */
+.hero__content {
+  position: relative;
+  z-index: 1;
+  padding-top: var(--nav-h);
+  padding-bottom: 16vh;
+}
+
+.hero__text {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+  max-width: min(56%, 720px);
+}
+
+.hero__lotus {
+  width: 76px;
+  margin-bottom: var(--space-1);
+}
+
+.hero__eyebrow {
+  color: var(--c-gold-deep);
+}
+
+.hero__names {
+  display: grid;
+  justify-items: start;
+  font-size: clamp(3rem, 1.6rem + 4.2vw, 6.25rem);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--c-heading);
+  text-shadow: 0 2px 24px rgba(248, 245, 235, 0.7);
+}
+
+.hero__amp {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--c-gold);
+  font-size: 0.62em;
+  line-height: 1.1;
+  margin-left: 0.6em;
+}
+
+.hero__tagline {
+  font-size: var(--fs-lg);
+  color: var(--c-brown);
+  margin-top: var(--space-2);
+}
+
+.hero__date {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-top: var(--space-3);
+  font-size: 0.84rem;
+  font-weight: 600;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--c-heading);
+}
+
+.hero__rule {
+  width: 56px;
+  height: 1px;
+  background: var(--c-gold);
+}
+
+.hero__scroll {
+  position: absolute;
+  left: 50%;
+  bottom: 30px;
+  translate: -50% 0;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--c-on-dark);
+  text-shadow: 0 1px 8px rgba(38, 58, 41, 0.6);
+}
+
+.hero__scroll-line {
+  width: 1px;
+  height: 40px;
+  background: linear-gradient(var(--c-ivory), transparent);
+  animation: scroll-cue 2.2s var(--ease-in-out) infinite;
+  transform-origin: top;
+}
+
+@keyframes scroll-cue {
+  0% {
+    transform: scaleY(0);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+  100% {
+    transform: scaleY(1);
+    opacity: 0;
+  }
+}
+
+/* 4 · names and date reveal (staggered via --d) */
+.hero__anim {
+  opacity: 0;
+  transform: translateY(26px);
+  filter: blur(4px);
+  transition:
+    opacity 1.4s var(--ease-out) var(--d, 0ms),
+    transform 1.4s var(--ease-out) var(--d, 0ms),
+    filter 1.4s var(--ease-out) var(--d, 0ms);
+}
+
+.hero.is-ready .hero__anim {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+/* ---------- Tablet ---------- */
+@media (max-width: 1024px) {
+  .hero__text {
+    max-width: 62%;
+  }
+
+  .hero__names {
+    white-space: normal;
+  }
+}
+
+/* ---------- Mobile & portrait tablets: portrait composition ---------- */
+@media (max-width: 720px), (max-aspect-ratio: 4/5) {
+  .hero {
+    align-items: start;
+    min-height: max(100svh, 620px);
+  }
+
+  .hero__layer {
+    object-position: var(--hero-focus-mobile, 50% 65%);
+  }
+
+  .hero__glow {
+    background:
+      radial-gradient(ellipse 90% 40% at 50% 26%, rgba(248, 245, 235, 0.9), rgba(248, 245, 235, 0.4) 60%, transparent 80%),
+      linear-gradient(180deg, rgba(248, 245, 235, 0.4), transparent 30%);
+  }
+
+  .hero__content {
+    padding-top: calc(var(--nav-h) + 4svh);
+    padding-bottom: 0;
+  }
+
+  .hero__text {
+    max-width: none;
+    justify-items: center;
+    text-align: center;
+  }
+
+  .hero__names {
+    justify-items: center;
+    font-size: clamp(2.6rem, 11.5vw, 3.6rem);
+    white-space: normal;
+  }
+
+  .hero__amp {
+    margin-left: 0;
+  }
+
+  .hero__lotus {
+    width: 60px;
+  }
+
+  .hero__fg {
+    height: 20%;
+  }
+
+  .hero__date {
+    font-size: 0.78rem;
+  }
+
+  .hero__date .hero__rule {
+    display: none;
+  }
+
+  .hero__scroll {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__petals {
+    display: none;
+  }
+
+  .lake-shimmer path,
+  .lake-sway,
+  .lake-boat,
+  .lake-ripples ellipse {
+    animation: none;
+  }
+
+  .hero__anim {
+    filter: none;
+  }
+}
