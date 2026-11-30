@@ -90,15 +90,6 @@
   gap: 1em;
 }
 
-.countdown__num {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: 1.6rem;
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--c-gold);
-}
-
 .countdown__title {
   font-size: var(--fs-2xl);
   font-weight: 500;

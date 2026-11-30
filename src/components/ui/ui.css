@@ -58,6 +58,12 @@
   transform: scale(0.98);
 }
 
+.btn--primary {
+  --btn-bg: #4f7551; /* same green as the opening button */
+  --btn-bd: #4f7551;
+  --btn-fill: var(--c-forest);
+}
+
 .btn--gold {
   --btn-bg: var(--c-gold);
   --btn-bd: var(--c-gold);
@@ -126,27 +132,6 @@
   display: inline-flex;
   align-items: center;
   gap: 1em;
-}
-
-.section-heading__num {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-weight: 500;
-  font-size: 1.6rem;
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--c-gold);
-  line-height: 1;
-}
-
-.section-heading__num::after {
-  content: '';
-  display: inline-block;
-  width: 28px;
-  height: 1px;
-  margin-left: 0.8em;
-  vertical-align: middle;
-  background: var(--c-gold);
 }
 
 .section-heading__title {

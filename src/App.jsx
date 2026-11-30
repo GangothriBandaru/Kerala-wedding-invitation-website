@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Navigation } from './components/layout/Navigation';
 import { MusicToggle } from './components/layout/MusicToggle';
+import { Footer } from './components/layout/Footer';
+import { useMusic } from './hooks/useMusic';
 import { OpeningInvitation } from './sections/01-OpeningInvitation/OpeningInvitation';
 import { WeddingHero } from './sections/02-WeddingHero/WeddingHero';
-import { WeddingInvitation } from './sections/03-WeddingInvitation/WeddingInvitation';
 import { MeetTheCouple } from './sections/04-MeetTheCouple/MeetTheCouple';
 import { WeddingCountdown } from './sections/05-WeddingCountdown/WeddingCountdown';
 import { WeddingCelebrations } from './sections/06-WeddingCelebrations/WeddingCelebrations';
-import { CeremonyDetails } from './sections/07-CeremonyDetails/CeremonyDetails';
 import { VenueDirections } from './sections/08-VenueDirections/VenueDirections';
 import { WeddingGallery } from './sections/09-WeddingGallery/WeddingGallery';
 import { RsvpThankYou } from './sections/10-RsvpThankYou/RsvpThankYou';
@@ -17,6 +17,8 @@ export default function App() {
   const [opened, setOpened] = useState(
     () => import.meta.env.DEV && new URLSearchParams(window.location.search).has('skip-intro'),
   );
+
+  const music = useMusic();
 
   const handleOpened = useCallback(() => {
     setOpened(true);
@@ -48,17 +50,17 @@ export default function App() {
 
       <main id="main" tabIndex={-1} aria-hidden={!opened || undefined} style={{ outline: 'none' }}>
         <WeddingHero ready={opened} />
-        <WeddingInvitation />
         <MeetTheCouple />
-        <WeddingCountdown />
         <WeddingCelebrations />
-        <CeremonyDetails />
-        <VenueDirections />
+        <WeddingCountdown />
         <WeddingGallery />
+        <VenueDirections />
         <RsvpThankYou />
       </main>
 
-      <MusicToggle visible={opened} />
+      <Footer hidden={!opened} music={music} />
+
+      <MusicToggle visible={opened} music={music} />
     </>
   );
 }

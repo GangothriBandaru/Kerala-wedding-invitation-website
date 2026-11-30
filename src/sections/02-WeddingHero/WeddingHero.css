@@ -125,6 +125,43 @@
   opacity: 1;
 }
 
+/* Short portrait phones: the text reaches the horizon, so the trees step aside */
+@media (max-aspect-ratio: 4/5) and (max-height: 820px) {
+  .hero .lake-palm {
+    display: none;
+  }
+}
+
+.hero__palms-left {
+  overflow: visible; /* nudging it sideways must not reveal a cut edge */
+}
+
+@media (min-width: 1700px) {
+  .hero__palms-left {
+    translate: 3.2%;
+  }
+}
+
+/* Left palms ease towards the edge as the text margin narrows */
+@media (max-width: 1520px) {
+  .hero__palms-left {
+    translate: -3.5%;
+  }
+}
+
+@media (max-width: 1399px) {
+  .hero__palms-left {
+    display: none;
+  }
+}
+
+/* Small landscape screens: keep the trunks clear of the couple */
+@media (max-width: 1180px) and (min-aspect-ratio: 4/5) {
+  .hero__palms {
+    translate: 7%;
+  }
+}
+
 /* Soft ivory light behind the text for contrast against the sky */
 .hero__glow {
   position: absolute;
@@ -252,6 +289,13 @@
   justify-items: start;
   gap: var(--space-3);
   max-width: min(56%, 720px);
+}
+
+/* side-by-side layout only; the phone layout stays centred */
+@media (min-width: 721px) and (min-aspect-ratio: 4/5) {
+  .hero__text {
+    translate: 10px -4px;
+  }
 }
 
 .hero__lotus {

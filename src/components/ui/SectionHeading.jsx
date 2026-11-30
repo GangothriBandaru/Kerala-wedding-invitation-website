@@ -1,13 +1,12 @@
 import { Reveal } from './Reveal';
 import { Flourish } from '../motifs/Motifs';
 
-/** Consistent section header: eyebrow (with section number), title, optional intro. */
-export function SectionHeading({ number, eyebrow, title, intro, align = 'center', light = false, id }) {
+/** Consistent section header: eyebrow, title, optional intro. */
+export function SectionHeading({ eyebrow, title, intro, align = 'center', light = false, id }) {
   return (
     <header className={`section-heading section-heading--${align} ${light ? 'section-heading--light' : ''}`}>
       <Reveal variant="fade">
         <p className="eyebrow section-heading__eyebrow">
-          {number && <span className="section-heading__num">{number}</span>}
           {eyebrow}
         </p>
       </Reveal>

@@ -32,28 +32,10 @@ function Banana({ x, y, s = 1, flip = false }) {
   );
 }
 
-export function NalukettuScene({ className = '' }) {
-  const tiles = 'url(#nk-tiles)';
+/** The house alone, on the scene's coordinates (base at y=634, centre x=800) */
+export function NalukettuHouse({ tiles }) {
   return (
-    <svg className={className} viewBox="0 0 1600 760" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
-      <defs>
-        <linearGradient id="nk-sky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#d9e2d6" />
-          <stop offset="1" stopColor="#f6ecd9" />
-        </linearGradient>
-        <pattern id="nk-tiles" width="22" height="14" patternUnits="userSpaceOnUse">
-          <rect width="22" height="14" fill="#8a5d3b" />
-          <path d="M0 13h22M11 0v14" stroke="#6d4a2e" strokeWidth="1.5" />
-          <path d="M0 0h22" stroke="#a47452" strokeWidth="1" />
-        </pattern>
-      </defs>
-      <rect width="1600" height="760" fill="url(#nk-sky)" />
-
-      {/* Palms behind */}
-      {[90, 250, 1340, 1500, 1180, 420].map((x, i) => (
-        <Palm key={x} x={x} y={600} s={1.4 + (i % 3) * 0.25} lean={i % 2 ? 6 : -5} fill={i % 2 ? '#7f9172' : '#6d8062'} />
-      ))}
-
+    <g>
       {/* Upper roof */}
       <path d="M520 250L640 150h320l120 100Z" fill={tiles} />
       <path d="M520 250h560" stroke="#3d2a18" strokeWidth="6" />
@@ -90,6 +72,33 @@ export function NalukettuScene({ className = '' }) {
       <rect x="320" y="588" width="960" height="22" fill="#c9b08a" />
       <rect x="720" y="610" width="160" height="12" fill="#d9c59c" />
       <rect x="700" y="622" width="200" height="12" fill="#e8d8bd" />
+    </g>
+  );
+}
+
+export function NalukettuScene({ className = '' }) {
+  const tiles = 'url(#nk-tiles)';
+  return (
+    <svg className={className} viewBox="0 0 1600 760" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="nk-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#d9e2d6" />
+          <stop offset="1" stopColor="#f6ecd9" />
+        </linearGradient>
+        <pattern id="nk-tiles" width="22" height="14" patternUnits="userSpaceOnUse">
+          <rect width="22" height="14" fill="#8a5d3b" />
+          <path d="M0 13h22M11 0v14" stroke="#6d4a2e" strokeWidth="1.5" />
+          <path d="M0 0h22" stroke="#a47452" strokeWidth="1" />
+        </pattern>
+      </defs>
+      <rect width="1600" height="760" fill="url(#nk-sky)" />
+
+      {/* Palms behind */}
+      {[90, 250, 1340, 1500, 1180, 420].map((x, i) => (
+        <Palm key={x} x={x} y={600} s={1.4 + (i % 3) * 0.25} lean={i % 2 ? 6 : -5} fill={i % 2 ? '#7f9172' : '#6d8062'} />
+      ))}
+
+      <NalukettuHouse tiles={tiles} />
 
       {/* Ground & greenery */}
       <path d="M0 640Q800 600 1600 640V760H0Z" fill="#8fa08a" />

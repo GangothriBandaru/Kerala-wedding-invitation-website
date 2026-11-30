@@ -38,9 +38,9 @@ function EventCard({ event, index }) {
   const { Art } = id;
   const feature = id.tone === 'feature';
   return (
-    <Reveal delay={(index % 2) * 120} className={`event-slot event-slot--${event.id}`}>
+    <Reveal delay={index * 90} className="event-slot">
       <article className={`event event--${id.tone}`}>
-        <div className="event__media">
+        <div className={`event__media event__media--${event.id}`}>
           <AssetImage
             path={id.image}
             alt={event.name}
@@ -51,9 +51,9 @@ function EventCard({ event, index }) {
               </div>
             }
           />
+          {feature && <span className="event__badge">Main Ceremony</span>}
         </div>
         <div className="event__body">
-          {feature && <span className="event__badge">Main Ceremony</span>}
           <p className="eyebrow event__eyebrow">{event.subtitle}</p>
           <h3 className="event__name">{event.name}</h3>
           <p className="event__desc">{event.description}</p>
@@ -64,14 +64,13 @@ function EventCard({ event, index }) {
   );
 }
 
-/** Section 06 — Wedding Celebrations */
+/** Section 04 — Wedding Celebrations */
 export function WeddingCelebrations() {
   return (
     <section id="celebrations" className="section celebrations" aria-labelledby="celebrations-title">
       <div className="container">
         <SectionHeading
           id="celebrations-title"
-          number="06"
           eyebrow="Wedding Celebrations"
           title="Moments we will celebrate together"
           intro="From henna and haldi to the sacred Muhurtham — we would love for you to join us."

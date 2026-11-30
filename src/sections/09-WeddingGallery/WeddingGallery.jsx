@@ -7,12 +7,15 @@ import { useScrollLock } from '../../hooks/useScrollLock';
 import { LotusCluster } from '../../components/motifs/Motifs';
 import './WeddingGallery.css';
 
-/* Layout shape for each tile (desktop). Edit captions freely. */
-const ITEMS = ASSETS.gallery.map((path, i) => ({
-  path,
-  caption: `[Photo caption ${i + 1}]`,
-  shape: ['tall', 'wide', '', '', 'big', '', '', 'wide', 'wide'][i] ?? '',
-}));
+/* Descriptions for the photos in ASSETS.gallery, in order. The first is the tall portrait. */
+const CAPTIONS = [
+  'The couple in wedding garlands',
+  'Smiling together outdoors',
+  'Tying the thali',
+  'Hand in hand',
+  'Laughing together at the celebration',
+];
+const ITEMS = ASSETS.gallery.map((path, i) => ({ path, caption: CAPTIONS[i] ?? `Wedding photograph ${i + 1}` }));
 
 function Lightbox({ index, onClose, onStep }) {
   const closeRef = useRef(null);
@@ -72,7 +75,7 @@ function Lightbox({ index, onClose, onStep }) {
   );
 }
 
-/** Section 09 — Wedding Gallery */
+/** Section 06 — Wedding Gallery */
 export function WeddingGallery() {
   const [open, setOpen] = useState(null);
   const triggers = useRef([]);
@@ -90,7 +93,7 @@ export function WeddingGallery() {
     <section id="gallery" className="section gallery" aria-labelledby="gallery-title">
       <div className="container">
         <div className="gallery__head">
-          <SectionHeading id="gallery-title" number="09" eyebrow="Wedding Gallery" title="Moments to cherish" align="left" />
+          <SectionHeading id="gallery-title" eyebrow="Wedding Gallery" title="Moments to cherish" align="left" />
           <Reveal delay={200} className="gallery__intro">
             <p className="lede">A few glimpses of the joy we are about to share — tap any photograph to view it in full.</p>
             <LotusCluster className="gallery__lotus" />
@@ -98,7 +101,7 @@ export function WeddingGallery() {
         </div>
         <ul className="gallery__grid">
           {ITEMS.map((item, i) => (
-            <Reveal as="li" key={item.path} delay={(i % 3) * 100} variant="zoom" className={`gallery__item ${item.shape}`}>
+            <Reveal as="li" key={item.path} delay={i * 80} variant="zoom" className="gallery__item">
               <button
                 ref={(el) => (triggers.current[i] = el)}
                 type="button"
@@ -107,9 +110,8 @@ export function WeddingGallery() {
                 aria-label={`Open photo ${i + 1}: ${item.caption}`}
               >
                 <AssetImage path={item.path} alt="" label={`Photo ${i + 1}`} />
-                <span className="gallery__caption" aria-hidden="true">
-                  <span>{item.caption}</span>
-                  <span className="gallery__zoom">+</span>
+                <span className="gallery__zoom" aria-hidden="true">
+                  +
                 </span>
               </button>
             </Reveal>

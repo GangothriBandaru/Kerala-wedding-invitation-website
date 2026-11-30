@@ -52,9 +52,10 @@ export const ASSETS = {
   heroScene: 'images/hero/hero-scene.webp',
   heroSceneMobile: 'images/hero/hero-scene-mobile.webp',
   heroBoat: 'images/opening/hero-couple-boat.png',
+  // Coconut trees (transparent): three for the foreground, three for the distance
+  heroPalmsFront: ['01', '02', '03'].map((n) => `images/hero/coconut-palm-${n}.png`),
+  heroPalmsBack: ['01', '02', '03'].map((n) => `images/hero/coconut-background-${n}.png`),
   heroBoatMobile: 'images/hero/hero-couple-boat-mobile.png',
-
-  invitationTexture: 'images/opening/paper-texture.webp',
 
   groomPortrait: 'images/couple/groom-portrait.webp',
   bridePortrait: 'images/couple/bride-portrait.webp',
@@ -70,9 +71,8 @@ export const ASSETS = {
 
   venuePhoto: 'images/opening/venue-exterior.webp',
 
-  gallery: Array.from({ length: 9 }, (_, i) => `images/gallery/gallery-${String(i + 1).padStart(2, '0')}.webp`),
-
-  rsvpBackdrop: 'images/opening/thank-you-backdrop.webp',
+  // The five photographs shown in the gallery (the other files stay in Assets, unused)
+  gallery: ['01', '02', '03', '04', '06'].map((n) => `images/gallery/gallery-${n}.webp`),
 
   music: 'audio/background-music.mp3',
 };

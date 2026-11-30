@@ -5,7 +5,9 @@
   height: var(--nav-h);
   transform: translateY(-100%);
   opacity: 0;
+  visibility: hidden; /* never shown over the hero */
   transition:
+    visibility var(--dur-slow),
     transform var(--dur-slow) var(--ease-out),
     opacity var(--dur-slow) var(--ease-out),
     background-color var(--dur-base) var(--ease-out),
@@ -13,6 +15,7 @@
 }
 
 .nav.is-visible {
+  visibility: visible;
   transform: none;
   opacity: 1;
 }
@@ -172,13 +175,6 @@
 .nav__drawer a.is-active {
   color: var(--c-gold-deep);
   font-style: italic;
-}
-
-.nav__drawer-num {
-  font-family: var(--font-body);
-  font-size: var(--fs-xs);
-  letter-spacing: 0.1em;
-  color: var(--c-gold);
 }
 
 .nav__drawer-lotus {

@@ -1,0 +1,252 @@
+/* ==========================================================================
+   09 — Footer: the hero's lotus lake with a nalukettu, above a forest panel
+   ========================================================================== */
+.footer {
+  position: relative;
+  overflow: hidden;
+  background: var(--c-forest);
+}
+
+.footer__scene {
+  position: relative;
+  height: clamp(540px, 46vw, 690px);
+  overflow: hidden;
+  background: #dfe3d7;
+}
+
+.footer__layer {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* bring the left palm fully into view; there is no text beside it here */
+.footer__palms-left {
+  overflow: visible;
+  translate: 4%;
+}
+
+/* blends the RSVP background into the sky, and the water into the panel */
+.footer__veil {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, var(--c-biscuit-soft), rgba(241, 230, 211, 0.55) 24%, transparent 46%),
+    linear-gradient(0deg, rgba(53, 75, 55, 0.55), transparent 24%);
+}
+
+.footer__closing {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  padding: clamp(2.5rem, 4vw, 3.75rem) var(--gutter) 0;
+  text-align: center;
+}
+
+.footer__heading {
+  font-size: clamp(2.1rem, 1.5rem + 2.4vw, 3.6rem);
+  font-weight: 500;
+  line-height: 1.1;
+  color: var(--c-heading);
+}
+
+.footer__meaning {
+  font-size: var(--fs-lg);
+  color: var(--c-brown);
+}
+
+/* ---------- Panel ---------- */
+.footer__panel {
+  position: relative;
+  padding: 12px clamp(0.75rem, 2vw, 1.75rem) clamp(1.25rem, 2vw, 1.75rem);
+  overflow: hidden;
+  background:
+    var(--kasavu) 0 0 / 100% 12px no-repeat,
+    radial-gradient(ellipse 60% 90% at 50% 40%, #45604a, var(--c-forest) 75%);
+  color: var(--c-on-dark-muted);
+}
+
+.footer__pookalam {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(900px, 160vw);
+  translate: -50% -50%;
+  color: var(--c-gold);
+  opacity: 0.09;
+  pointer-events: none;
+}
+
+/* double gold hairline border */
+.footer__frame {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+  margin-top: clamp(1.25rem, 2vw, 1.75rem);
+  padding: clamp(2.75rem, 2rem + 2vw, 4rem) clamp(1rem, 3vw, 3rem) clamp(2.5rem, 2rem + 1.5vw, 3.25rem);
+  border: 1px solid rgba(217, 197, 156, 0.5);
+  border-radius: var(--card-radius);
+  text-align: center;
+}
+
+.footer__frame::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border: 1px solid rgba(217, 197, 156, 0.22);
+  border-radius: 10px;
+  pointer-events: none;
+}
+
+.footer__love {
+  margin-bottom: calc(var(--space-4) * -0.6);
+  font-size: var(--fs-lg);
+  color: var(--c-gold-light);
+}
+
+.footer__names {
+  font-family: var(--font-display);
+  font-size: clamp(2.3rem, 1.5rem + 2.9vw, 4rem);
+  font-weight: 500;
+  line-height: 1.1;
+  color: var(--c-ivory);
+}
+
+.footer__names span {
+  white-space: nowrap;
+}
+
+.footer__names i {
+  padding-inline: 0.12em;
+  color: var(--c-gold-soft);
+}
+
+.footer__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2) var(--space-4);
+  font-size: 0.86rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--c-gold-light);
+}
+
+.footer__dot {
+  width: 26px;
+}
+
+.footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 clamp(1.25rem, 2.6vw, 2.4rem);
+  margin: var(--space-2) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.footer__links a {
+  display: inline-block;
+  padding: 0.7rem 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--c-on-dark);
+  transition: color var(--dur-fast);
+}
+
+.footer__links a:hover {
+  color: var(--c-gold-soft);
+}
+
+.footer__thanks {
+  max-width: 52ch;
+  font-family: var(--font-display);
+  font-size: var(--fs-md);
+  line-height: 1.5;
+  color: var(--c-on-dark);
+}
+
+.footer__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.footer__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  min-height: 46px;
+  padding: 0 1.5em;
+  border: 1px solid rgba(217, 197, 156, 0.6);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  font-family: var(--font-body);
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--c-ivory);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast),
+    color var(--dur-fast);
+}
+
+.footer__btn:hover {
+  background: var(--c-gold-light);
+  color: var(--c-forest);
+}
+
+.footer a:focus-visible,
+.footer__btn:focus-visible {
+  outline: 2px solid var(--c-gold-light);
+  outline-offset: 4px;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 720px), (max-aspect-ratio: 4/5) {
+  .footer__scene {
+    height: clamp(600px, 88vw, 760px);
+  }
+
+  .footer__veil {
+    background:
+      linear-gradient(180deg, var(--c-biscuit-soft), rgba(241, 230, 211, 0.88) 28%, transparent 46%),
+      linear-gradient(0deg, rgba(53, 75, 55, 0.55), transparent 24%);
+  }
+}
+
+@media (max-width: 720px) {
+  .footer__names span {
+    display: block;
+  }
+
+  .footer__meta {
+    flex-direction: column;
+  }
+
+  .footer__links {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    gap: 0 2.5rem;
+  }
+
+  /* keep the last row clear of the floating music button */
+  .footer__frame {
+    padding-bottom: 5.5rem;
+  }
+}

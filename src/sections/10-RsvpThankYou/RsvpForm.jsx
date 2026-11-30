@@ -17,7 +17,7 @@ const INITIAL = {
 function validate(v) {
   const e = {};
   if (!v.name.trim()) e.name = 'Please enter your name.';
-  if (!/^[+\d][\d\s-]{7,}$/.test(v.phone.trim())) e.phone = 'Please enter a valid phone number.';
+  if (v.phone.trim() && !/^[+\d][\d\s-]{7,}$/.test(v.phone.trim())) e.phone = 'Please enter a valid phone number.';
   if (v.email && !/^\S+@\S+\.\S+$/.test(v.email)) e.email = 'Please enter a valid email address.';
   if (!v.attending) e.attending = 'Please let us know if you can attend.';
   if (v.attending === 'yes' && !v.events.length) e.events = 'Please choose at least one celebration.';
@@ -45,11 +45,11 @@ async function submitRsvp(data) {
   }
 }
 
-function Field({ id, label, error, optional, children }) {
+function Field({ id, label, error, children }) {
   return (
     <div className={`field ${error ? 'has-error' : ''}`}>
       <label htmlFor={id} className="field__label">
-        {label} {optional && <span className="field__opt">(optional)</span>}
+        {label}
       </label>
       {children}
       {error && (
@@ -67,7 +67,11 @@ export function RsvpForm() {
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState('idle'); // idle | sending | done | error
 
-  const set = (k) => (e) => setValues((v) => ({ ...v, [k]: e.target.value }));
+  const set = (k) => (e) => {
+    const { value } = e.target;
+    setValues((v) => ({ ...v, [k]: value }));
+    setErrors((prev) => (prev[k] ? { ...prev, [k]: undefined } : prev)); // clear once corrected
+  };
   const toggleEvent = (id) =>
     setValues((v) => ({
       ...v,
@@ -80,6 +84,8 @@ export function RsvpForm() {
     setErrors(errs);
     if (Object.keys(errs).length) {
       const first = e.currentTarget.querySelector(`[data-field="${Object.keys(errs)[0]}"]`);
+      const details = first?.closest('details');
+      if (details) details.open = true; // reveal an invalid optional field
       first?.focus();
       return;
     }
@@ -107,6 +113,7 @@ export function RsvpForm() {
           variant="outline"
           onClick={() => {
             setValues(INITIAL);
+            setErrors({});
             setStatus('idle');
           }}
         >
@@ -125,33 +132,16 @@ export function RsvpForm() {
 
   return (
     <form className="rsvp__form" onSubmit={onSubmit} noValidate>
-      <div className="rsvp__row">
-        <Field id={id('name')} label="Full name" error={errors.name}>
-          <input id={id('name')} type="text" autoComplete="name" value={values.name} onChange={set('name')} {...aria('name')} />
-        </Field>
-        <Field id={id('phone')} label="Phone / WhatsApp" error={errors.phone}>
-          <input
-            id={id('phone')}
-            type="tel"
-            autoComplete="tel"
-            inputMode="tel"
-            value={values.phone}
-            onChange={set('phone')}
-            {...aria('phone')}
-          />
-        </Field>
-      </div>
-
-      <Field id={id('email')} label="Email" optional error={errors.email}>
-        <input id={id('email')} type="email" autoComplete="email" value={values.email} onChange={set('email')} {...aria('email')} />
+      <Field id={id('name')} label="Your name" error={errors.name}>
+        <input id={id('name')} type="text" autoComplete="name" placeholder="Enter your full name" value={values.name} onChange={set('name')} {...aria('name')} />
       </Field>
 
       <fieldset className={`field choice ${errors.attending ? 'has-error' : ''}`}>
         <legend className="field__label">Will you attend?</legend>
         <div className="choice__options">
           {[
-            ['yes', 'Joyfully accept'],
-            ['no', 'Regretfully decline'],
+            ['yes', 'With joy, we will be there'],
+            ['no', 'With regret, we cannot'],
           ].map(([val, text], i) => (
             <label key={val} className="choice__card">
               <input
@@ -206,16 +196,32 @@ export function RsvpForm() {
               </p>
             )}
           </fieldset>
-
-          <Field id={id('dietary')} label="Dietary requirements" optional>
-            <input id={id('dietary')} type="text" value={values.dietary} onChange={set('dietary')} />
-          </Field>
         </div>
       )}
 
-      <Field id={id('message')} label="Blessings for the couple" optional>
-        <textarea id={id('message')} rows={4} value={values.message} onChange={set('message')} />
-      </Field>
+      {values.attending && (
+        <details className="rsvp__details">
+          <summary>Add contact details or a message (optional)</summary>
+          <div className="rsvp__extra">
+            <div className="rsvp__row">
+              <Field id={id('phone')} label="Phone / WhatsApp" error={errors.phone}>
+                <input id={id('phone')} type="tel" autoComplete="tel" inputMode="tel" value={values.phone} onChange={set('phone')} {...aria('phone')} />
+              </Field>
+              <Field id={id('email')} label="Email" error={errors.email}>
+                <input id={id('email')} type="email" autoComplete="email" value={values.email} onChange={set('email')} {...aria('email')} />
+              </Field>
+            </div>
+            {values.attending === 'yes' && (
+              <Field id={id('dietary')} label="Dietary requirements">
+                <input id={id('dietary')} type="text" value={values.dietary} onChange={set('dietary')} />
+              </Field>
+            )}
+            <Field id={id('message')} label="Blessings for the couple">
+              <textarea id={id('message')} rows={3} value={values.message} onChange={set('message')} />
+            </Field>
+          </div>
+        </details>
+      )}
 
       {status === 'error' && (
         <p className="field__error rsvp__fail" role="alert">
@@ -225,7 +231,7 @@ export function RsvpForm() {
 
       <div className="rsvp__submit">
         <Button type="submit" variant="primary" size="lg" disabled={status === 'sending'}>
-          {status === 'sending' ? 'Sending…' : 'Send RSVP'}
+          {status === 'sending' ? 'Sending…' : 'Submit RSVP'}
         </Button>
         <p className="rsvp__deadline">Kindly respond by {wedding.rsvp.deadline}</p>
       </div>

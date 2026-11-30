@@ -26,7 +26,6 @@ export function CeremonyDetails() {
       <div className="container">
         <SectionHeading
           id="ceremony-title"
-          number="07"
           eyebrow="Wedding Ceremony Details"
           title="The Muhurtham"
           intro="The sacred moments of the day, performed in the light of the nilavilakku."

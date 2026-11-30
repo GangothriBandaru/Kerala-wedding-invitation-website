@@ -33,9 +33,7 @@ export function WeddingCountdown() {
 
       <div className="container countdown__inner">
         <Reveal variant="fade">
-          <p className="eyebrow countdown__eyebrow">
-            <span className="countdown__num">05</span> Wedding Countdown
-          </p>
+          <p className="eyebrow countdown__eyebrow">Wedding Countdown</p>
         </Reveal>
         <Reveal delay={100}>
           <h2 id="countdown-title" className="countdown__title">

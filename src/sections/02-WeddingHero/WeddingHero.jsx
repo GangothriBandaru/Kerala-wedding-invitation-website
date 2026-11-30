@@ -5,7 +5,7 @@ import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { KasavuEdge } from '../../components/ui/KasavuDivider';
 import { LotusBloom } from '../../components/motifs/Motifs';
 import { Petal } from '../../components/motifs/Botanicals';
-import { LotusLakeLayer, LakeForeground } from './LotusLakeScene';
+import { LotusLakeLayer, LakePalms, LakeForeground } from './LotusLakeScene';
 import './WeddingHero.css';
 
 /* Drifting lotus petals: [start %, delay s, duration s, size px, tone] */
@@ -41,6 +41,12 @@ export function WeddingHero({ ready }) {
   const scene = pick(ASSETS.heroScene, ASSETS.heroSceneMobile);
   const boat = pick(ASSETS.heroBoat, ASSETS.heroBoatMobile);
   const single = pick(ASSETS.heroCouple, ASSETS.heroCoupleMobile);
+  const all = (paths) => {
+    const urls = paths.map(asset);
+    return urls.every(Boolean) ? urls : undefined;
+  };
+  const backPalms = all(ASSETS.heroPalmsBack);
+  const frontPalms = all(ASSETS.heroPalmsFront);
   const mode = scene && boat ? 'layered' : single ? 'single' : 'illustrated';
   const alt = `${wedding.groom.firstName} and ${wedding.bride.firstName} in a traditional boat on a Kerala lotus lake`;
 
@@ -56,7 +62,9 @@ export function WeddingHero({ ready }) {
         {mode === 'single' && <img className="hero__layer hero__layer--bg" src={single} alt={alt} fetchpriority="high" />}
         {mode === 'illustrated' && (
           <>
-            <LotusLakeLayer variant={variant} layer="bg" className="hero__layer hero__layer--bg" />
+            <LotusLakeLayer variant={variant} layer="bg" className="hero__layer hero__layer--bg" palms={frontPalms && backPalms} />
+            {frontPalms && backPalms && <LakePalms variant={variant} images={frontPalms} className="hero__layer hero__layer--bg hero__palms" />}
+            {frontPalms && backPalms && <LakePalms variant={variant} images={frontPalms} side="left" className="hero__layer hero__layer--bg hero__palms-left" />}
             <LotusLakeLayer variant={variant} layer="back" className="hero__layer hero__layer--back" />
             <LotusLakeLayer variant={variant} layer="boat" className="hero__layer hero__layer--boat" boatImage={boat} />
             <LotusLakeLayer variant={variant} layer="front" className="hero__layer hero__layer--front" />
@@ -108,7 +116,7 @@ export function WeddingHero({ ready }) {
         </div>
       </div>
 
-      <a href="#invitation" className="hero__scroll hero__anim" style={{ '--d': '3800ms' }}>
+      <a href="#couple" className="hero__scroll hero__anim" style={{ '--d': '3800ms' }}>
         <span>Scroll</span>
         <span className="hero__scroll-line" aria-hidden="true" />
       </a>

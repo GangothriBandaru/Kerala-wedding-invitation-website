@@ -95,6 +95,12 @@
   /* legacy alias */
   --radius-arch-legacy: var(--radius-arch);
 
+  /* one card language: couple, celebrations, venue, RSVP */
+  --card-radius: 14px;
+  --card-border: 1px solid rgba(184, 154, 98, 0.38);
+  --card-bg: #fefcf6;
+  --card-shadow: 0 22px 44px -28px rgba(75, 61, 42, 0.38);
+
   --shadow-soft: 0 12px 30px -14px rgba(38, 58, 41, 0.22);
   --shadow-card: 0 28px 60px -28px rgba(38, 58, 41, 0.35);
   --shadow-lift: 0 40px 80px -30px rgba(38, 58, 41, 0.45);

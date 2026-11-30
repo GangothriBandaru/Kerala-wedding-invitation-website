@@ -7,13 +7,11 @@ import './Navigation.css';
 
 export const NAV_ITEMS = [
   { id: 'hero', label: 'Home' },
-  { id: 'invitation', label: 'Invitation' },
   { id: 'couple', label: 'Couple' },
-  { id: 'countdown', label: 'Countdown' },
   { id: 'celebrations', label: 'Celebrations' },
-  { id: 'ceremony', label: 'Ceremony' },
-  { id: 'venue', label: 'Venue' },
+  { id: 'countdown', label: 'Countdown' },
   { id: 'gallery', label: 'Gallery' },
+  { id: 'venue', label: 'Venue' },
   { id: 'rsvp', label: 'RSVP' },
 ];
 
@@ -22,14 +20,21 @@ const IDS = NAV_ITEMS.map((n) => n.id);
 export function Navigation({ visible }) {
   const active = useActiveSection(IDS);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+  const [scrolled, setScrolled] = useState(false); // true once the hero has been scrolled past
   useScrollLock(menuOpen);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
+    const onScroll = () => {
+      const hero = document.getElementById('hero');
+      setScrolled(window.scrollY > (hero ? hero.offsetHeight - 160 : 40));
+    };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
   }, []);
 
   useEffect(() => {
@@ -39,7 +44,7 @@ export function Navigation({ visible }) {
     return () => document.removeEventListener('keydown', onKey);
   }, [menuOpen]);
 
-  const cls = ['nav', visible && 'is-visible', scrolled && 'is-scrolled', menuOpen && 'is-menu-open']
+  const cls = ['nav', visible && scrolled && 'is-visible', scrolled && 'is-scrolled', menuOpen && 'is-menu-open']
     .filter(Boolean)
     .join(' ');
 
@@ -84,7 +89,6 @@ export function Navigation({ visible }) {
           {NAV_ITEMS.map((item, i) => (
             <li key={item.id} style={{ '--i': i }}>
               <a href={`#${item.id}`} onClick={() => setMenuOpen(false)} className={active === item.id ? 'is-active' : undefined}>
-                <span className="nav__drawer-num">{String(i + 2).padStart(2, '0')}</span>
                 {item.label}
               </a>
             </li>

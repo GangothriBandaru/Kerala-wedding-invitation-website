@@ -5,76 +5,78 @@
    replaced with confirmed details. Nothing here is real wedding information.
    ========================================================================== */
 
+/* ---------- THE WEDDING DATE ----------
+   PLACEHOLDER — change it here only. The opening, hero, countdown, venue,
+   celebrations, calendar file and footer are all worked out from this line.
+   Format: YYYY-MM-DDTHH:MM:SS+05:30 (India time, the Muhurtham). */
+const WEDDING_DATE = '2027-02-14T10:30:00+05:30';
+
+/** Parts of the date `offset` days from the wedding, in India time */
+function dayParts(offset, opts) {
+  const d = new Date(new Date(WEDDING_DATE).getTime() + offset * 86_400_000);
+  const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', ...opts }).formatToParts(d);
+  return Object.fromEntries(parts.map((x) => [x.type, x.value]));
+}
+const dayLabel = (offset, style) => {
+  const x = dayParts(offset, { weekday: style, day: 'numeric', month: style, year: 'numeric' });
+  return `${x.weekday}, ${x.day} ${x.month} ${x.year}`;
+};
+const longDate = (offset = 0) => dayLabel(offset, 'long');
+const shortDate = (offset = 0) => dayLabel(offset, 'short');
+const clock = () => {
+  const x = dayParts(0, { hour: 'numeric', minute: '2-digit', hour12: true });
+  return `${x.hour}:${x.minute} ${x.dayPeriod.toUpperCase()}`;
+};
+const dateRange = (from, to) => {
+  const o = { day: 'numeric', month: 'long', year: 'numeric' };
+  const a = dayParts(from, o);
+  const b = dayParts(to, o);
+  return `${a.month === b.month ? a.day : `${a.day} ${a.month}`} – ${b.day} ${b.month} ${b.year}`;
+};
+
 export const wedding = {
   /* ---------- The couple ---------- */
   groom: {
-    firstName: "[Groom's Name]",
-    fullName: "[Groom's Full Name]",
-    initial: 'G',
-    parents: "[Groom's Father] & [Groom's Mother]",
-    hometown: '[Hometown, Kerala]',
-    profession: '[Profession]',
-    bio: '[A few warm lines about the groom — what he loves, what he is like, and what he is looking forward to.]',
+    firstName: 'Deepak',
+    initial: 'D',
+    family: 'Son of Vishnumurthy and Lakshmi',
+    intro: '[Profession and workplace, with a short professional introduction to the groom.]',
   },
   bride: {
-    firstName: "[Bride's Name]",
-    fullName: "[Bride's Full Name]",
-    initial: 'B',
-    parents: "[Bride's Father] & [Bride's Mother]",
-    hometown: '[Hometown, Kerala]',
-    profession: '[Profession]',
-    bio: '[A few warm lines about the bride — what she loves, what she is like, and what she is looking forward to.]',
+    firstName: 'Aparna',
+    initial: 'A',
+    family: 'Daughter of Prakash and Sirisha',
+    intro: '[Profession and workplace, with a short professional introduction to the bride.]',
   },
 
-  /* ---------- Key date ----------
-     PLACEHOLDER date & time (ISO 8601 with India offset). Used by the
-     countdown and Add to Calendar. Replace with the confirmed Muhurtham. */
-  dateISO: '2027-02-14T10:30:00+05:30',
+  /* ---------- Dates (all derived from WEDDING_DATE above) ---------- */
+  dateISO: WEDDING_DATE,
   durationMinutes: 180,
-  dateLabel: '[Day], [DD Month YYYY]',
-  // Separate parts for the formal invitation's date band
-  dateParts: { weekday: '[Day]', day: '[DD]', month: '[Month]', year: '[YYYY]' },
-  malayalamDateLabel: '[Malayalam month & date — e.g. Kumbham 2]',
+  dateLabel: longDate(),
+  muhurthamLabel: `${longDate()} · ${clock()} onwards`,
+  celebrationsLabel: dateRange(-2, 0),
 
   /* ---------- Blessing & messages ---------- */
   blessing: 'Om Shri Ganeshaya Namah',
   heroTagline: 'Two families, one auspicious beginning',
   invitationMessage:
     'With the blessings of the Almighty and our beloved elders, we joyfully request the honour of your presence and blessings at the marriage of',
-  // Shorter lines used by the formal invitation (section 03)
-  invitationIntro: 'With the blessings of the Almighty and our beloved elders',
-  invitationRequest: 'request the honour of your gracious presence at the wedding of their children',
   closingBlessing: 'Sarve Bhavantu Sukhinah',
   closingBlessingMeaning: 'May all be happy, may all be blessed.',
   thankYouMessage:
     'Your love and blessings mean the world to us. We look forward to celebrating this beautiful beginning with you.',
-  signedBy: '[Both families’ names]',
-  hashtag: '#[CoupleHashtag]',
-
-  /* ---------- Families (formal invitation) ---------- */
-  families: {
-    bride: {
-      label: 'Daughter of',
-      parents: "[Bride's Father] & [Bride's Mother]",
-      house: '[Family House Name]',
-      place: '[Place, District]',
-    },
-    groom: {
-      label: 'Son of',
-      parents: "[Groom's Father] & [Groom's Mother]",
-      house: '[Family House Name]',
-      place: '[Place, District]',
-    },
-  },
+  footerHeading: 'We Await Your Gracious Presence',
 
   /* ---------- Venue ---------- */
   venue: {
     name: '[Wedding Venue Name]',
     hall: '[Auditorium / Temple Hall]',
     addressLines: ['[Street / Locality]', '[Town], [District]', 'Kerala [PIN]'],
+    location: '[Town], Kerala', // short form for the footer
     // Used for the embedded map and the Directions link. Replace with the
     // exact venue name + town, or with "lat,lng" coordinates.
     mapQuery: 'Kerala, India',
+    mapZoom: 7, // use about 15 once mapQuery is the real venue
     notes: [
       { label: 'Parking', value: '[Parking details]' },
       { label: 'Nearest railway station', value: '[Station name, distance]' },
@@ -82,48 +84,49 @@ export const wedding = {
     ],
   },
 
-  /* ---------- Celebrations (section 06) ---------- */
+  /* ---------- Celebrations (section 04) ----------
+     Dates are days before/after the wedding day. Times are placeholders. */
   events: [
     {
       id: 'mehendi',
       name: 'Mehendi',
       subtitle: 'Henna & flowers',
-      date: '[Date]',
-      time: '[Time]',
+      date: shortDate(-2),
+      time: '4:00 PM onwards',
       place: '[Venue]',
-      description: '[Short description — e.g. An afternoon of henna, flowers and laughter with family and friends.]',
+      description: 'An afternoon of henna, flowers and laughter with family and friends.',
     },
     {
       id: 'haldi-sangeet',
       name: 'Haldi & Sangeet',
       subtitle: 'Turmeric, music & dance',
-      date: '[Date]',
-      time: '[Time]',
+      date: shortDate(-1),
+      time: '10:00 AM onwards',
       place: '[Venue]',
-      description: '[Short description — e.g. A joyful haldi ceremony followed by an evening of music and dance.]',
+      description: 'A joyful haldi ceremony followed by an evening of music and dance.',
     },
     {
       id: 'muhurtham',
       name: 'Wedding / Muhurtham',
       subtitle: 'The wedding',
-      date: '[Date]',
-      time: '[Muhurtham time]',
+      date: shortDate(0),
+      time: `${clock()} onwards`,
       place: '[Venue]',
-      description: '[Short description — e.g. The auspicious Thalikettu, followed by the traditional sadya.]',
+      description: 'The auspicious Thalikettu, followed by the traditional sadya.',
       highlight: true,
     },
     {
       id: 'reception',
       name: 'Reception',
       subtitle: 'An evening celebration',
-      date: '[Date]',
-      time: '[Time]',
+      date: shortDate(0),
+      time: '6:30 PM onwards',
       place: '[Venue]',
-      description: '[Short description — e.g. An elegant evening to celebrate the newlyweds with friends and loved ones.]',
+      description: 'An elegant evening to celebrate the newlyweds with friends and loved ones.',
     },
   ],
 
-  /* ---------- Ceremony details (section 07) ---------- */
+  /* ---------- Ceremony details (not currently on the page) ---------- */
   ceremony: {
     muhurthamTime: '[Muhurtham time, e.g. 10:30 AM – 11:15 AM]',
     nakshatram: '[Nakshatram]',
@@ -163,7 +166,7 @@ export const wedding = {
      Set to a form backend URL (e.g. Formspree / Google Apps Script) to
      receive responses. */
   rsvp: {
-    deadline: '[RSVP by date]',
+    deadline: longDate(-21),
     endpoint: '',
     contacts: [
       { name: '[Contact name]', phone: '[+91 XXXXX XXXXX]' },

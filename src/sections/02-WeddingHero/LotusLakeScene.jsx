@@ -555,7 +555,52 @@ function Defs({ id, C }) {
 /* ------------------------------------------------------------------ */
 /* Layers                                                              */
 /* ------------------------------------------------------------------ */
-function BackgroundLayer({ S, id }) {
+/* Coconut-tree artwork: [pixel width, pixel height, x of the trunk base] */
+const PALM_BACK = [[420, 560, 215], [420, 600, 255], [420, 480, 185]];
+const PALM_FRONT = [[900, 1150, 600], [900, 1300, 480], [900, 960, 520]];
+
+/* [artwork, trunk x, ground y, height]. The distant trees run along the whole
+   shore; they stay pale so the names and the couple remain clear. */
+const PALMS = {
+  desktop: {
+    back: [
+      [1, 6, 584, 132], [0, 30, 584, 172], [2, 62, 584, 112], [2, 92, 584, 126],
+      [1, 196, 584, 136], [0, 238, 584, 172], [2, 280, 584, 124],
+      [2, 418, 584, 134], [0, 462, 584, 164], [1, 516, 584, 186], [0, 566, 584, 150], [2, 606, 584, 122],
+      [0, 642, 584, 160], [1, 690, 584, 128],
+      [2, 738, 584, 112], [1, 784, 584, 174], [0, 830, 584, 122], [2, 874, 584, 152], [0, 918, 584, 182], [1, 950, 584, 104],
+      [2, 1042, 584, 140], [0, 1084, 584, 180], [1, 1128, 584, 158], [2, 1166, 584, 128], [0, 1200, 584, 148],
+      [1, 1238, 584, 114], [0, 1276, 584, 170], [2, 1318, 584, 126], [1, 1356, 584, 154], [0, 1402, 584, 180], [2, 1444, 584, 130], [1, 1488, 584, 162], [2, 1534, 584, 138], [0, 1576, 584, 172],
+    ],
+    front: [[1, 1532, 630, 600], [0, 1480, 622, 500], [2, 1580, 636, 350]],
+    // left: fronds hanging in from the top corner, and a palm on the bank
+    left: [[1, -112, 640, 890], [0, 62, 622, 340]],
+  },
+  mobile: {
+    back: [[0, 142, 902, 124], [2, 186, 902, 96], [1, 232, 902, 112], [0, 282, 902, 100], [2, 330, 902, 120], [1, 384, 902, 96], [0, 440, 902, 122], [2, 492, 902, 100], [1, 546, 902, 114], [0, 600, 902, 98], [2, 652, 902, 118], [0, 716, 902, 110]],
+    front: [[1, 884, 944, 232], [0, 862, 940, 190], [2, 892, 950, 150]],
+  },
+};
+
+function PalmImage({ src, art, x, y, h }) {
+  const [w0, h0, base] = art;
+  const k = h / h0;
+  return <image className="lake-palm" href={src} x={x - base * k} y={y - h} width={w0 * k} height={h} />;
+}
+
+/** Foreground coconut trees, pinned to the right (or left) edge at every screen width */
+export function LakePalms({ variant, images, side = 'front', className = '' }) {
+  const { w, h } = LAKE[variant];
+  return (
+    <svg className={className} viewBox={`0 0 ${w} ${h}`} preserveAspectRatio={side === 'left' ? 'xMinYMid slice' : 'xMaxYMid slice'} aria-hidden="true" focusable="false">
+      {(PALMS[variant][side] ?? []).map(([a, x, y, ht]) => (
+        <PalmImage key={x} src={images[a]} art={PALM_FRONT[a]} x={x} y={y} h={ht} />
+      ))}
+    </svg>
+  );
+}
+
+function BackgroundLayer({ S, id, variant, palms }) {
   const { C, canopyFar, canopyNear, farPalms, nearPalms } = S;
   const { w, h, horizon, sun } = C;
   const banks = (
@@ -563,9 +608,9 @@ function BackgroundLayer({ S, id }) {
       {canopyFar.map(([x, y, r], i) => (
         <circle key={`cf${i}`} cx={x} cy={y} r={r} fill={i % 3 ? '#a3ae94' : '#97a389'} />
       ))}
-      {farPalms.map((p, i) => (
-        <Palm key={`fp${i}`} palm={p} far />
-      ))}
+      {palms
+        ? PALMS[variant].back.map(([a, x, y, ht]) => <PalmImage key={x} src={palms[a]} art={PALM_BACK[a]} x={x} y={y} h={ht} />)
+        : farPalms.map((p, i) => <Palm key={`fp${i}`} palm={p} far />)}
       {canopyNear.map(([x, y, r], i) => (
         <circle key={`cn${i}`} cx={x} cy={y} r={r} fill={i % 2 ? '#7d8f6c' : '#71845f'} />
       ))}
@@ -605,9 +650,7 @@ function BackgroundLayer({ S, id }) {
       <g mask={`url(#${id('reflMask')})`}>
         <g transform={`translate(0 ${2 * horizon}) scale(1 -1)`} opacity=".42" filter={`url(#${id('blur2')})`}>
           {banks}
-          {nearPalms.map((p, i) => (
-            <Palm key={`rp${i}`} palm={p} id={id} />
-          ))}
+          {!palms && nearPalms.map((p, i) => <Palm key={`rp${i}`} palm={p} id={id} />)}
         </g>
       </g>
       {/* Sun glitter on the water */}
@@ -629,9 +672,7 @@ function BackgroundLayer({ S, id }) {
         d={`M${w + 20} ${horizon + 50}Q${w * 0.9} ${horizon - 50} ${w * 0.76} ${horizon + 8}L${w * 0.76} ${horizon + 40}Z`}
         fill="#4b6342"
       />
-      {nearPalms.map((p, i) => (
-        <Palm key={`np${i}`} palm={p} id={id} />
-      ))}
+      {!palms && nearPalms.map((p, i) => <Palm key={`np${i}`} palm={p} id={id} />)}
     </>
   );
 }
@@ -717,16 +758,17 @@ function BoatLayer({ S, id, image }) {
  * One layer of the lake scene.
  * @param {'desktop'|'mobile'} variant
  * @param {'bg'|'back'|'boat'|'front'} layer
+ * @param {string[]} [palms] distant coconut-tree artwork; replaces the drawn palms
  * @param {string} [boatImage] optional boat-and-couple artwork that replaces the drawn boat
  */
-export function LotusLakeLayer({ variant, layer, className = '', boatImage }) {
+export function LotusLakeLayer({ variant, layer, className = '', boatImage, palms }) {
   const S = buildScene(variant);
   const { w, h } = S.C;
   const id = (k) => `lake-${variant}-${layer}-${k}`;
   return (
     <svg className={className} viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
       <Defs id={id} C={S.C} />
-      {layer === 'bg' && <BackgroundLayer S={S} id={id} />}
+      {layer === 'bg' && <BackgroundLayer S={S} id={id} variant={variant} palms={palms} />}
       {layer === 'back' && <PadsLayer S={S} id={id} />}
       {layer === 'boat' && <BoatLayer S={S} id={id} image={boatImage} />}
       {layer === 'front' && <PadsLayer S={S} id={id} front />}
