@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Navigation } from './components/layout/Navigation';
 import { MusicToggle } from './components/layout/MusicToggle';
 import { Footer } from './components/layout/Footer';
 import { useMusic } from './hooks/useMusic';
@@ -46,7 +45,6 @@ export default function App() {
       {/* 01 — Opening Invitation (overlay until opened) */}
       {!opened && <OpeningInvitation onOpened={handleOpened} />}
 
-      <Navigation visible={opened} />
 
       <main id="main" tabIndex={-1} aria-hidden={!opened || undefined} style={{ outline: 'none' }}>
         <WeddingHero ready={opened} />

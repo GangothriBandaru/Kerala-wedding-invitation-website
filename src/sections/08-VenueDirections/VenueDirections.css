@@ -1,28 +1,85 @@
 /* ==========================================================================
-   07 — Venue & Directions: photograph beside an information card with the map
+   07 — Venue & Directions: one card (photo | details) on a deep green
+   backdrop with Kasavu borders, a faint pookalam and palm fronds
    ========================================================================== */
+/* light, airy backdrop: pale sage to ivory, thin gold rules and a faint pookalam */
 .venue {
   background:
-    radial-gradient(ellipse 55% 50% at 100% 20%, var(--c-sage-soft), transparent 70%),
-    linear-gradient(180deg, var(--c-ivory), var(--c-ivory) 70%, var(--c-biscuit-soft));
+    radial-gradient(ellipse 55% 45% at 50% 60%, rgba(255, 255, 255, 0.85), transparent 72%),
+    linear-gradient(180deg, var(--c-sage-soft), var(--c-ivory) 55%, var(--c-biscuit-soft));
 }
 
-.venue__grid {
+.venue::before,
+.venue::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  width: min(560px, 70vw);
+  height: 1px;
+  translate: -50% 0;
+  background: linear-gradient(90deg, transparent, var(--c-gold), transparent);
+}
+
+.venue::before {
+  top: 2.2rem;
+}
+
+.venue::after {
+  bottom: 2.2rem;
+}
+
+.venue__pookalam {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  width: min(1100px, 150vw);
+  translate: -50% -50%;
+  color: var(--c-gold);
+  opacity: 0.12;
+  pointer-events: none;
+}
+
+.venue__frond {
+  position: absolute;
+  width: clamp(260px, 30vw, 460px);
+  color: var(--c-leaf);
+  opacity: 0.14;
+  pointer-events: none;
+}
+
+.venue__frond--l {
+  top: 20px;
+  left: -120px;
+  rotate: 18deg;
+}
+
+.venue__frond--r {
+  bottom: 10px;
+  right: -130px;
+  rotate: 198deg;
+}
+
+.venue .container {
+  position: relative;
+}
+
+/* ---------- The card ---------- */
+.venue__card {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(1.25rem, 0.9rem + 1vw, 1.75rem);
-  max-width: 1080px;
+  grid-template-columns: 1fr 1fr;
+  max-width: 1040px;
   margin-inline: auto;
+  overflow: hidden;
+  border: 1px solid rgba(217, 197, 156, 0.45);
+  border-radius: var(--card-radius);
+  background: #5b7a5c; /* same lighter green as the celebration cards */
+  box-shadow: 0 34px 60px -30px rgba(10, 20, 12, 0.7);
 }
 
 .venue__photo {
   position: relative;
-  min-height: 420px;
-  overflow: hidden;
-  border: var(--card-border);
-  border-radius: var(--card-radius);
+  min-height: 440px;
   background: var(--c-sage);
-  box-shadow: var(--card-shadow);
 }
 
 .venue__photo .asset-img,
@@ -41,120 +98,128 @@
   left: 16px;
 }
 
-.venue__card {
+.venue__info {
+  position: relative;
   display: grid;
-  grid-template-rows: auto auto 1fr auto;
-  gap: 1.35rem;
-  padding: clamp(1.4rem, 1rem + 1.4vw, 2.1rem);
-  border: var(--card-border);
-  border-radius: var(--card-radius);
-  background: var(--card-bg);
-  box-shadow: var(--card-shadow);
+  align-content: center;
+  justify-items: start;
+  gap: 1.1rem;
+  padding: clamp(2rem, 1.4rem + 2.4vw, 3.5rem);
+}
+
+/* fine gold frame inside the details panel */
+.venue__info::before {
+  content: '';
+  position: absolute;
+  inset: 12px;
+  border: 1px solid rgba(217, 197, 156, 0.22);
+  border-radius: 8px;
+  pointer-events: none;
+}
+
+.venue__lotus {
+  width: 46px;
 }
 
 .venue__name {
-  font-size: clamp(1.8rem, 1.3rem + 1.3vw, 2.4rem);
+  font-size: clamp(2rem, 1.4rem + 1.6vw, 2.8rem);
   font-weight: 500;
-  line-height: 1.1;
-  color: var(--c-heading);
+  line-height: 1.08;
+  color: var(--c-ivory);
 }
 
 .venue__address {
-  margin-top: var(--space-2);
-  font-style: normal;
-  font-size: var(--fs-sm);
-  line-height: 1.6;
-  color: var(--c-ink-muted);
+  margin-top: -0.4rem;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: var(--fs-md);
+  line-height: 1.45;
+  color: var(--c-on-dark-muted);
 }
 
 .venue__when {
-  margin: 0;
-  border-block: 1px solid var(--c-line);
+  width: 100%;
+  margin: 0.4rem 0 0;
+  border-top: 1px solid rgba(217, 197, 156, 0.3);
 }
 
 .venue__when > div {
-  padding-block: 0.8rem;
+  padding-block: 0.9rem;
+  border-bottom: 1px solid rgba(217, 197, 156, 0.3);
 }
 
-.venue__when > div + div {
-  border-top: 1px solid var(--c-line-soft);
-}
-
-.venue__when dt,
-.venue__notes dt {
-  font-size: 0.7rem;
+.venue__when dt {
+  font-size: 0.72rem;
   font-weight: 600;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--c-gold-deep);
+  color: var(--c-gold-soft);
 }
 
 .venue__when dd {
-  margin: 0.15rem 0 0;
+  margin: 0.25rem 0 0;
   font-family: var(--font-display);
-  font-size: var(--fs-md);
-  font-weight: 600;
+  font-size: var(--fs-lg);
   line-height: 1.3;
-  color: var(--c-heading);
-}
-
-.venue__map {
-  position: relative;
-  min-height: 200px;
-  overflow: hidden;
-  border: var(--card-border);
-  border-radius: 10px;
-  background: var(--c-sage-soft);
-}
-
-.venue__map iframe {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  border: 0;
-  filter: sepia(0.15) saturate(0.88);
+  color: var(--c-ivory);
 }
 
 .venue__actions {
-  display: grid;
-  grid-template-columns: 1.35fr 1fr;
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--space-3);
+  margin-top: 0.6rem;
 }
 
-.venue__actions .btn {
-  padding-inline: 1em;
-  letter-spacing: 0.12em;
-  white-space: nowrap;
+.venue__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  min-height: 50px;
+  padding: 0 1.8em;
+  border: 1px solid rgba(217, 197, 156, 0.7);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--c-ivory);
+  cursor: pointer;
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast),
+    box-shadow var(--dur-base) var(--ease-out);
 }
 
-.venue__notes {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  max-width: 1080px;
-  margin: clamp(1.5rem, 1rem + 1.5vw, 2.25rem) auto 0;
-  text-align: center;
+.venue__btn:hover {
+  background: rgba(248, 245, 235, 0.1);
 }
 
-.venue__notes > div {
-  padding-inline: var(--space-4);
+.venue__btn--gold {
+  border-color: transparent;
+  background: linear-gradient(180deg, #e4cd93, #c4a464);
+  color: var(--c-forest-deep);
+  box-shadow: 0 12px 24px -12px rgba(196, 164, 100, 0.8);
 }
 
-.venue__notes > div + div {
-  border-left: 1px solid var(--c-line);
+.venue__btn--gold:hover {
+  background: linear-gradient(180deg, #ecd9a6, #cdae6e);
+  transform: translateY(-2px);
 }
 
-.venue__notes dd {
-  margin: 0.3rem 0 0;
-  font-size: var(--fs-sm);
-  color: var(--c-ink);
+.venue__btn:focus-visible {
+  outline: 2px solid var(--c-gold-light);
+  outline-offset: 4px;
 }
 
 /* ---------- Responsive ---------- */
-@media (max-width: 900px) {
-  .venue__grid {
-    grid-template-columns: minmax(0, 600px);
-    justify-content: center;
+@media (max-width: 860px) {
+  .venue__card {
+    grid-template-columns: 1fr;
+    max-width: 560px;
   }
 
   .venue__photo {
@@ -163,18 +228,9 @@
   }
 }
 
-@media (max-width: 600px) {
-  .venue__actions,
-  .venue__notes {
-    grid-template-columns: 1fr;
-  }
-
-  .venue__notes > div {
-    padding-block: var(--space-3);
-  }
-
-  .venue__notes > div + div {
-    border-left: 0;
-    border-top: 1px solid var(--c-line);
+@media (max-width: 480px) {
+  .venue__btn {
+    width: 100%;
+    justify-content: center;
   }
 }

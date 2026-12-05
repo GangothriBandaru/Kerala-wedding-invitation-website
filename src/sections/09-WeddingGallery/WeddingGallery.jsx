@@ -5,6 +5,7 @@ import { Reveal } from '../../components/ui/Reveal';
 import { AssetImage } from '../../components/ui/AssetImage';
 import { useScrollLock } from '../../hooks/useScrollLock';
 import { LotusCluster } from '../../components/motifs/Motifs';
+import { CurvedCarousel } from './CurvedCarousel';
 import './WeddingGallery.css';
 
 /* Descriptions for the photos in ASSETS.gallery, in order. The first is the tall portrait. */
@@ -95,29 +96,14 @@ export function WeddingGallery() {
         <div className="gallery__head">
           <SectionHeading id="gallery-title" eyebrow="Wedding Gallery" title="Moments to cherish" align="left" />
           <Reveal delay={200} className="gallery__intro">
-            <p className="lede">A few glimpses of the joy we are about to share — tap any photograph to view it in full.</p>
+            <p className="lede">A few glimpses of the joy we are about to share. Hover to pause, tap any photograph to view it in full.</p>
             <LotusCluster className="gallery__lotus" />
           </Reveal>
         </div>
-        <ul className="gallery__grid">
-          {ITEMS.map((item, i) => (
-            <Reveal as="li" key={item.path} delay={i * 80} variant="zoom" className="gallery__item">
-              <button
-                ref={(el) => (triggers.current[i] = el)}
-                type="button"
-                className="gallery__btn"
-                onClick={() => setOpen(i)}
-                aria-label={`Open photo ${i + 1}: ${item.caption}`}
-              >
-                <AssetImage path={item.path} alt="" label={`Photo ${i + 1}`} />
-                <span className="gallery__zoom" aria-hidden="true">
-                  +
-                </span>
-              </button>
-            </Reveal>
-          ))}
-        </ul>
       </div>
+      <Reveal variant="fade" className="gallery__stage">
+        <CurvedCarousel items={ITEMS} onOpen={setOpen} triggers={triggers} />
+      </Reveal>
       {open !== null && <Lightbox index={open} onClose={close} onStep={step} />}
     </section>
   );

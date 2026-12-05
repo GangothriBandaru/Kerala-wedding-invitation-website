@@ -10,6 +10,7 @@
  *   front → lotus field in front of the boat
  * <LakeForeground> is a separate soft-focus depth layer.
  */
+import { useId } from 'react';
 import { seeded } from '../../components/motifs/Botanicals';
 
 export const LAKE = {
@@ -18,7 +19,7 @@ export const LAKE = {
     h: 900,
     horizon: 585,
     sun: { x: 1120, y: 470 },
-    boat: { x: 1070, y: 742, len: 520 },
+    boat: { x: 800, y: 742, len: 520 },
     phW: 300,
     phH: 34,
     phFont: 14,
@@ -589,13 +590,59 @@ function PalmImage({ src, art, x, y, h }) {
 }
 
 /** Foreground coconut trees, pinned to the right (or left) edge at every screen width */
-export function LakePalms({ variant, images, side = 'front', className = '' }) {
+/* The coconut that drops straight down from the first (leaning) front palm
+   into the pond: start = a coconut in its crown, end = the water below it */
+const DROP = {
+  desktop: { from: [1386, 320], to: [1386, 634], r: 9.4 },
+  mobile: { from: [826, 826], to: [826, 1000], r: 4.4 },
+};
+
+function FallingCoconut({ variant }) {
+  const uid = useId().replace(/:/g, '');
+  const { from, to, r } = DROP[variant];
+  const [dx, dy] = [to[0] - from[0], to[1] - from[1]];
+  return (
+    <g className="coconut-drop" style={{ '--dx': `${dx}px`, '--dy': `${dy}px` }}>
+      <defs>
+        <radialGradient id={`cn-${uid}`} cx=".36" cy=".3" r=".8">
+          <stop offset="0" stopColor="#c6c97a" />
+          <stop offset=".55" stopColor="#97a04e" />
+          <stop offset="1" stopColor="#5f6a30" />
+        </radialGradient>
+      </defs>
+      {/* sideways drift (steady) and the fall (accelerating) run on separate groups */}
+      <g transform={`translate(${from[0]} ${from[1]})`}>
+        <g className="coconut-drop__x">
+          <g className="coconut-drop__y">
+            <g className="coconut-drop__spin">
+              <circle r={r} fill={`url(#cn-${uid})`} stroke="#5f6a30" strokeWidth={r * 0.08} />
+              <ellipse cx={-r * 0.32} cy={-r * 0.36} rx={r * 0.26} ry={r * 0.17} fill="#eef0c0" opacity=".55" transform={`rotate(-38 ${-r * 0.32} ${-r * 0.36})`} />
+              <path d={`M${-r * 0.4} ${-r * 0.82}Q0 ${-r * 1.18} ${r * 0.4} ${-r * 0.82}Z`} fill="#9c8a55" />
+            </g>
+          </g>
+        </g>
+      </g>
+      {/* splash where it meets the water */}
+      <g transform={`translate(${to[0]} ${to[1]})`} className="coconut-drop__splash">
+        {[0, 1, 2].map((i) => (
+          <ellipse key={i} className={`coconut-drop__ring coconut-drop__ring--${i}`} rx={r * 1.9} ry={r * 0.5} fill="none" stroke="#fbf9ef" strokeWidth={r * 0.24} />
+        ))}
+        {[-1.4, -0.6, 0.5, 1.3].map((k, i) => (
+          <circle key={k} className="coconut-drop__drop" style={{ '--kx': `${k * r * 2.2}px`, '--ky': `${-r * (2.4 + (i % 2) * 1.4)}px` }} r={r * 0.2} fill="#f7f4e8" />
+        ))}
+      </g>
+    </g>
+  );
+}
+
+export function LakePalms({ variant, images, side = 'front', drop = false, className = '' }) {
   const { w, h } = LAKE[variant];
   return (
     <svg className={className} viewBox={`0 0 ${w} ${h}`} preserveAspectRatio={side === 'left' ? 'xMinYMid slice' : 'xMaxYMid slice'} aria-hidden="true" focusable="false">
       {(PALMS[variant][side] ?? []).map(([a, x, y, ht]) => (
         <PalmImage key={x} src={images[a]} art={PALM_FRONT[a]} x={x} y={y} h={ht} />
       ))}
+      {drop && side === 'front' && <FallingCoconut variant={variant} />}
     </svg>
   );
 }

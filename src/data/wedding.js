@@ -76,12 +76,6 @@ export const wedding = {
     // Used for the embedded map and the Directions link. Replace with the
     // exact venue name + town, or with "lat,lng" coordinates.
     mapQuery: 'Kerala, India',
-    mapZoom: 7, // use about 15 once mapQuery is the real venue
-    notes: [
-      { label: 'Parking', value: '[Parking details]' },
-      { label: 'Nearest railway station', value: '[Station name, distance]' },
-      { label: 'Nearest airport', value: '[Airport name, distance]' },
-    ],
   },
 
   /* ---------- Celebrations (section 04) ----------

@@ -159,31 +159,26 @@
   text-align: right;
 }
 
-/* ---------- Mehendi: green & henna ---------- */
-.event--mehendi {
-  --accent: #e2b07f;
-  --line: rgba(226, 176, 127, 0.4);
-  background:
-    radial-gradient(ellipse at 100% 100%, rgba(201, 130, 78, 0.16), transparent 60%),
-    var(--c-forest);
+/* ---------- Two tones only: forest green and ivory, alternating ---------- */
+.event--dark {
+  --accent: #ead9ad;
+  --line: rgba(234, 217, 173, 0.45);
+  background: #5b7a5c; /* a lighter, softer forest green */
   color: var(--c-on-dark);
 }
 
-.event--mehendi .event__name {
+.event--dark .event__name {
   color: var(--c-ivory);
 }
 
-.event--mehendi .event__desc {
+.event--dark .event__desc {
   color: var(--c-on-dark-muted);
 }
 
-/* ---------- Haldi & Sangeet: warm yellow, festive ---------- */
-.event--haldi {
-  --accent: #9a5716;
-  --line: #e6cb88;
-  background:
-    radial-gradient(ellipse at 0% 100%, rgba(228, 138, 46, 0.14), transparent 60%),
-    #f8ecc9;
+.event--light {
+  --accent: var(--c-gold-deep);
+  --line: var(--c-gold-soft);
+  background: var(--paper-grain), var(--c-ivory);
   color: var(--c-ink);
 }
 
@@ -208,14 +203,7 @@
   }
 }
 
-/* ---------- Wedding / Muhurtham: sage with a Kasavu band ---------- */
-.event--feature {
-  --accent: #6a5426;
-  --line: rgba(143, 116, 66, 0.45);
-  background: var(--c-sage);
-  color: var(--c-ink);
-}
-
+/* ---------- Wedding / Muhurtham: Kasavu band under the photo ---------- */
 .event--feature .event__media::after {
   content: '';
   position: absolute;
@@ -226,13 +214,6 @@
 
 .event--feature .event__badge {
   bottom: calc(var(--space-3) + 12px);
-}
-
-/* ---------- Reception: ivory & gold evening ---------- */
-.event--reception {
-  --line: var(--c-gold-soft);
-  background: var(--paper-grain), var(--c-lotus-white);
-  color: var(--c-ink);
 }
 
 .rc-bokeh {

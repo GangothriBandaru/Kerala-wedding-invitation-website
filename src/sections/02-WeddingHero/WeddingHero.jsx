@@ -63,7 +63,7 @@ export function WeddingHero({ ready }) {
         {mode === 'illustrated' && (
           <>
             <LotusLakeLayer variant={variant} layer="bg" className="hero__layer hero__layer--bg" palms={frontPalms && backPalms} />
-            {frontPalms && backPalms && <LakePalms variant={variant} images={frontPalms} className="hero__layer hero__layer--bg hero__palms" />}
+            {frontPalms && backPalms && <LakePalms variant={variant} images={frontPalms} drop className="hero__layer hero__layer--bg hero__palms" />}
             {frontPalms && backPalms && <LakePalms variant={variant} images={frontPalms} side="left" className="hero__layer hero__layer--bg hero__palms-left" />}
             <LotusLakeLayer variant={variant} layer="back" className="hero__layer hero__layer--back" />
             <LotusLakeLayer variant={variant} layer="boat" className="hero__layer hero__layer--boat" boatImage={boat} />
@@ -112,14 +112,11 @@ export function WeddingHero({ ready }) {
           <div className="hero__date hero__anim" style={{ '--d': '3400ms' }}>
             <span className="hero__rule" />
             <span>{wedding.dateLabel}</span>
+            <span className="hero__rule" />
           </div>
         </div>
       </div>
 
-      <a href="#couple" className="hero__scroll hero__anim" style={{ '--d': '3800ms' }}>
-        <span>Scroll</span>
-        <span className="hero__scroll-line" aria-hidden="true" />
-      </a>
       <KasavuEdge position="bottom" />
     </section>
   );

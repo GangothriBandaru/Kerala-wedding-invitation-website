@@ -4,7 +4,8 @@ import { ASSETS } from '../../data/assets';
 import { SectionHeading } from '../../components/ui/SectionHeading';
 import { Reveal } from '../../components/ui/Reveal';
 import { AssetImage } from '../../components/ui/AssetImage';
-import { Button } from '../../components/ui/Button';
+import { Pookalam, LotusBloom } from '../../components/motifs/Motifs';
+import { CoconutFrond } from '../../components/motifs/Botanicals';
 import { NalukettuScene } from './NalukettuScene';
 import './VenueDirections.css';
 
@@ -12,7 +13,6 @@ import './VenueDirections.css';
 export function VenueDirections() {
   const { venue } = wedding;
   const q = encodeURIComponent(venue.mapQuery);
-  const embedUrl = `https://maps.google.com/maps?q=${q}&z=${venue.mapZoom}&output=embed`;
   const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${q}`;
   const [copied, setCopied] = useState(false);
 
@@ -28,16 +28,22 @@ export function VenueDirections() {
 
   return (
     <section id="venue" className="section venue" aria-labelledby="venue-title">
+      {/* light backdrop: gold rules, a faint pookalam and palm fronds */}
+      <Pookalam className="venue__pookalam" />
+      <CoconutFrond className="venue__frond venue__frond--l" />
+      <CoconutFrond className="venue__frond venue__frond--r" />
+
       <div className="container">
         <SectionHeading
           id="venue-title"
           eyebrow="Venue & Directions"
           title="Where we will be wed"
-          intro="We look forward to welcoming you. Here is everything you need to find your way."
+          intro="Your presence will make our celebration even more special."
         />
 
-        <div className="venue__grid">
-          <Reveal variant="left" className="venue__photo">
+        {/* one card: photograph on the left, details on the right */}
+        <Reveal className="venue__card">
+          <div className="venue__photo">
             <AssetImage
               path={ASSETS.venuePhoto}
               alt={`The wedding venue, ${venue.name}`}
@@ -48,15 +54,14 @@ export function VenueDirections() {
                 </>
               }
             />
-          </Reveal>
+          </div>
 
-          <Reveal variant="right" delay={120} className="venue__card">
-            <div>
-              <h3 className="venue__name">{venue.name}</h3>
-              <address className="venue__address">
-                {venue.hall}, {venue.addressLines.join(', ')}
-              </address>
-            </div>
+          <div className="venue__info">
+            <LotusBloom tone="white" className="venue__lotus" />
+            <h3 className="venue__name">{venue.name}</h3>
+            <address className="venue__address">
+              {venue.hall}, {venue.addressLines.join(', ')}
+            </address>
             <dl className="venue__when">
               <div>
                 <dt>Muhurtham</dt>
@@ -67,28 +72,16 @@ export function VenueDirections() {
                 <dd>{wedding.celebrationsLabel}</dd>
               </div>
             </dl>
-            <div className="venue__map">
-              <iframe title={`Map showing ${venue.name}`} src={embedUrl} loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen />
-            </div>
             <div className="venue__actions">
-              <Button href={directionsUrl} variant="primary" icon="→">
-                Get Directions
-              </Button>
-              <Button variant="outline" onClick={copyAddress} aria-live="polite">
-                {copied ? 'Copied' : 'Copy Address'}
-              </Button>
+              <a href={directionsUrl} className="venue__btn venue__btn--gold" target="_blank" rel="noopener noreferrer">
+                Get Directions <span aria-hidden="true">→</span>
+              </a>
+              <button type="button" className="venue__btn" onClick={copyAddress} aria-live="polite">
+                {copied ? 'Address copied' : 'Copy Address'}
+              </button>
             </div>
-          </Reveal>
-        </div>
-
-        <dl className="venue__notes">
-          {venue.notes.map((n) => (
-            <div key={n.label}>
-              <dt>{n.label}</dt>
-              <dd>{n.value}</dd>
-            </div>
-          ))}
-        </dl>
+          </div>
+        </Reveal>
       </div>
     </section>
   );

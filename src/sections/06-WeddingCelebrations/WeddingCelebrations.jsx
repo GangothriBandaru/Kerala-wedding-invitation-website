@@ -6,7 +6,7 @@ import { AssetImage } from '../../components/ui/AssetImage';
 import { MehendiArt, HaldiSangeetArt, MuhurthamArt, ReceptionArt } from './EventArt';
 import './WeddingCelebrations.css';
 
-/* Each celebration has its own visual identity: tone, artwork stand-in and image slot */
+/* Each celebration: image slot and artwork stand-in. Cards alternate forest green / ivory. */
 const IDENTITY = {
   mehendi: { tone: 'mehendi', image: ASSETS.eventMehendi, Art: MehendiArt, label: 'Mehendi artwork' },
   'haldi-sangeet': { tone: 'haldi', image: ASSETS.eventHaldiSangeet, Art: HaldiSangeetArt, label: 'Haldi & Sangeet artwork' },
@@ -39,7 +39,7 @@ function EventCard({ event, index }) {
   const feature = id.tone === 'feature';
   return (
     <Reveal delay={index * 90} className="event-slot">
-      <article className={`event event--${id.tone}`}>
+      <article className={`event ${index % 2 ? 'event--light' : 'event--dark'}${feature ? ' event--feature' : ''}`}>
         <div className={`event__media event__media--${event.id}`}>
           <AssetImage
             path={id.image}

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { wedding } from '../../data/wedding';
 import { LotusBloom } from '../../components/motifs/Motifs';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
@@ -22,9 +22,6 @@ export function OpeningInvitation({ onOpened }) {
   const { groom, bride } = wedding;
   useScrollLock(true);
 
-  useEffect(() => {
-    ctaRef.current?.focus({ preventScroll: true });
-  }, []);
 
   const open = () => {
     if (state !== 'closed') return;

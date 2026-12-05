@@ -9,7 +9,7 @@
    ========================================================================== */
 
 const files = import.meta.glob(
-  '/Assets/**/*.{jpg,jpeg,png,webp,avif,svg,gif,mp3,m4a,ogg,wav}',
+  '/Assets/**/*.{jpg,jpeg,png,webp,avif,svg,gif,mp3,mpeg,m4a,ogg,wav}',
   { eager: true, query: '?url', import: 'default' },
 );
 
@@ -74,5 +74,6 @@ export const ASSETS = {
   // The five photographs shown in the gallery (the other files stay in Assets, unused)
   gallery: ['01', '02', '03', '04', '06'].map((n) => `images/gallery/gallery-${n}.webp`),
 
-  music: 'audio/background-music.mp3',
+  // Background music (the file as supplied; plays only when a guest presses a music button)
+  music: 'audio/Jiya Jale.mp3.mpeg',
 };
