@@ -75,6 +75,130 @@
   rotate: 8deg;
 }
 
+.countdown__chenda svg,
+svg.countdown__chenda {
+  overflow: visible;
+}
+
+/* ---------- Chenda: the sticks beat in turn, the drum answers ---------- */
+.countdown__chenda .chenda__stick,
+.countdown__chenda .chenda__body,
+.countdown__chenda .chenda__hit {
+  transform-box: view-box;
+}
+
+.countdown__chenda .chenda__stick--l {
+  transform-origin: 22px 8px;
+  animation: stick-l 1.2s var(--ease-in-out) infinite;
+}
+
+.countdown__chenda .chenda__stick--r {
+  transform-origin: 98px 8px;
+  animation: stick-r 1.2s var(--ease-in-out) infinite;
+}
+
+.countdown__chenda .chenda__body {
+  transform-origin: 60px 134px;
+  animation: drum-bounce 0.6s ease-out infinite;
+}
+
+.countdown__chenda .chenda__hit {
+  opacity: 0;
+  transform-origin: 60px 55px;
+  animation: drum-ripple 1.2s ease-out infinite;
+}
+
+.countdown__chenda .chenda__hit--r {
+  animation-delay: 0.6s;
+}
+
+/* the second drum keeps its own rhythm */
+.countdown__chenda--r .chenda__stick,
+.countdown__chenda--r .chenda__body,
+.countdown__chenda--r .chenda__hit {
+  animation-delay: -0.3s;
+}
+
+.countdown__chenda--r .chenda__hit--r {
+  animation-delay: 0.3s;
+}
+
+/* lift the tip off the drum head, then strike (left on the beat, right on the off-beat) */
+@keyframes stick-l {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  8% {
+    transform: rotate(-3deg);
+  }
+  35% {
+    transform: rotate(-26deg);
+  }
+  50% {
+    transform: rotate(-26deg);
+  }
+  92% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes stick-r {
+  0%,
+  100% {
+    transform: rotate(26deg);
+  }
+  42% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(0deg);
+  }
+  58% {
+    transform: rotate(3deg);
+  }
+  85% {
+    transform: rotate(26deg);
+  }
+}
+
+/* a small squash on each strike */
+@keyframes drum-bounce {
+  0% {
+    transform: scale(1.03, 0.96);
+  }
+  30% {
+    transform: scale(0.99, 1.01);
+  }
+  60%,
+  100% {
+    transform: scale(1, 1);
+  }
+}
+
+@keyframes drum-ripple {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.4);
+  }
+  45% {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .countdown__chenda .chenda__stick,
+  .countdown__chenda .chenda__body,
+  .countdown__chenda .chenda__hit {
+    animation: none;
+  }
+}
+
 .countdown__inner {
   position: relative;
   display: grid;

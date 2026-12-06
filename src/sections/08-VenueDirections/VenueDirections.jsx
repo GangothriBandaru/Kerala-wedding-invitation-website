@@ -57,7 +57,7 @@ export function VenueDirections() {
           </div>
 
           <div className="venue__info">
-            <LotusBloom tone="white" className="venue__lotus" />
+            <LotusBloom tone="pink" className="venue__lotus" />
             <h3 className="venue__name">{venue.name}</h3>
             <address className="venue__address">
               {venue.hall}, {venue.addressLines.join(', ')}

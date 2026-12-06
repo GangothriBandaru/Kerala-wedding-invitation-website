@@ -195,3 +195,24 @@
     padding: var(--space-5) var(--space-3) var(--space-5);
   }
 }
+
+/* hover: the card gently zooms in (uses `scale`, so the scroll-in animation is untouched) */
+.profile {
+  transition:
+    opacity var(--dur-reveal) var(--ease-out),
+    transform var(--dur-reveal) var(--ease-out),
+    scale 0.45s var(--ease-out),
+    box-shadow 0.45s var(--ease-out);
+  transition-delay: var(--reveal-delay, 0ms), var(--reveal-delay, 0ms), 0s, 0s;
+}
+
+.profile:hover {
+  scale: 1.04;
+  box-shadow: 0 34px 60px -30px rgba(75, 61, 42, 0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profile:hover {
+    scale: 1;
+  }
+}

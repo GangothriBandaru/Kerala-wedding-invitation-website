@@ -160,19 +160,16 @@
 }
 
 /* ---------- Two tones only: forest green and ivory, alternating ---------- */
+/* same soft sage gradient as the Meet the Couple background */
 .event--dark {
-  --accent: #ead9ad;
-  --line: rgba(234, 217, 173, 0.45);
-  background: #5b7a5c; /* a lighter, softer forest green */
-  color: var(--c-on-dark);
+  --accent: var(--c-gold-deep);
+  --line: rgba(101, 118, 92, 0.3);
+  background: linear-gradient(180deg, var(--c-sage-soft), var(--c-sage));
+  color: var(--c-ink);
 }
 
 .event--dark .event__name {
-  color: var(--c-ivory);
-}
-
-.event--dark .event__desc {
-  color: var(--c-on-dark-muted);
+  color: var(--c-heading);
 }
 
 .event--light {

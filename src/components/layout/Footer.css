@@ -28,6 +28,42 @@
   translate: 4%;
 }
 
+/* ---------- The pond flows: drifting light streaks, pads riding the current ---------- */
+.footer__flow-band {
+  animation: pond-flow 38s linear infinite;
+}
+
+@keyframes pond-flow {
+  to {
+    transform: translateX(calc(var(--flow-w) * -1));
+  }
+}
+
+.footer__pads {
+  animation: pads-drift 9s var(--ease-in-out) infinite alternate;
+}
+
+.footer__pads--front {
+  animation-duration: 7s;
+  animation-delay: -3s;
+}
+
+@keyframes pads-drift {
+  from {
+    transform: translate(-6px, 0);
+  }
+  to {
+    transform: translate(6px, 1.5px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footer__flow-band,
+  .footer__pads {
+    animation: none;
+  }
+}
+
 /* blends the RSVP background into the sky, and the water into the panel */
 .footer__veil {
   position: absolute;

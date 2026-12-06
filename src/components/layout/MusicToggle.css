@@ -21,70 +21,100 @@
   pointer-events: auto;
 }
 
+/* a perfect ivory circle with a fine double gold ring, like the site's medallions */
 .music__btn {
   display: grid;
   place-items: center;
-  width: 54px;
-  height: 54px;
+  width: 52px;
+  height: 52px;
+  aspect-ratio: 1;
+  padding: 0;
   border: 1px solid var(--c-gold);
   border-radius: 50%;
-  background: var(--c-forest);
-  box-shadow: var(--shadow-card);
+  background: radial-gradient(circle at 50% 38%, #fffdf6, var(--c-ivory) 60%, #efe5cf);
+  box-shadow:
+    inset 0 0 0 3px var(--c-ivory),
+    inset 0 0 0 4px var(--c-gold-soft),
+    0 10px 22px -10px rgba(61, 42, 24, 0.45);
+  cursor: pointer;
   transition:
     transform var(--dur-fast) var(--ease-out),
-    background-color var(--dur-base);
+    box-shadow var(--dur-base) var(--ease-out);
 }
 
 .music__btn:hover {
-  transform: scale(1.06);
-  background: var(--c-forest-deep);
+  transform: scale(1.08);
+  box-shadow:
+    inset 0 0 0 3px var(--c-ivory),
+    inset 0 0 0 4px var(--c-gold),
+    0 14px 26px -10px rgba(61, 42, 24, 0.5);
 }
 
-.music__bars {
-  display: flex;
-  align-items: flex-end;
-  gap: 3px;
-  height: 16px;
+.music__btn:focus-visible {
+  outline: 2px solid var(--c-gold-deep);
+  outline-offset: 4px;
 }
 
-.music__bars span {
-  width: 2.5px;
-  height: 4px;
-  border-radius: 2px;
-  background: var(--c-gold-soft);
-  transition: height var(--dur-base) var(--ease-out);
+.music__icon {
+  width: 24px;
+  height: 24px;
+  overflow: visible;
 }
 
-.music__bars span:nth-child(2) {
-  height: 9px;
+.music__note-shape {
+  fill: none;
+  stroke: var(--c-forest);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-.music__bars span:nth-child(3) {
-  height: 6px;
+.music__note-head {
+  fill: var(--c-forest);
 }
 
-.is-playing .music__bars span {
-  animation: bar 1s var(--ease-in-out) infinite alternate;
+/* off: a rose slash with an ivory gap so it reads clearly over the note */
+.music__strike {
+  fill: none;
+  stroke: #c0636a;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  paint-order: stroke;
+  filter: drop-shadow(0 0 1.2px var(--c-ivory)) drop-shadow(0 0 1.2px var(--c-ivory));
+  stroke-dasharray: 22;
+  stroke-dashoffset: 0;
+  transition:
+    stroke-dashoffset var(--dur-base) var(--ease-out),
+    opacity var(--dur-base) var(--ease-out);
 }
 
-.is-playing .music__bars span:nth-child(2) {
-  animation-delay: -0.3s;
+.music__btn:not(.is-playing) .music__note-shape,
+.music__btn:not(.is-playing) .music__note-head {
+  opacity: 0.55;
 }
 
-.is-playing .music__bars span:nth-child(3) {
-  animation-delay: -0.6s;
+/* on: the slash draws away and the note gently sways */
+.music__btn.is-playing .music__strike {
+  stroke-dashoffset: 22;
+  opacity: 0;
 }
 
-.is-playing .music__bars span:nth-child(4) {
-  animation-delay: -0.15s;
+.music__btn.is-playing .music__icon {
+  animation: note-sway 1.6s var(--ease-in-out) infinite alternate;
 }
 
-@keyframes bar {
+@keyframes note-sway {
   from {
-    height: 3px;
+    transform: rotate(-6deg) translateY(0);
   }
   to {
-    height: 16px;
+    transform: rotate(6deg) translateY(-1.5px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .music__btn.is-playing .music__icon {
+    animation: none;
   }
 }
 

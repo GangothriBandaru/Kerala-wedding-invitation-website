@@ -341,10 +341,8 @@ export function Kathakali({ className = '', ...rest }) {
 export function Chenda({ className = '', ...rest }) {
   return (
     <svg viewBox="0 0 120 150" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" {...svgProps(className, rest)}>
-      {/* sticks */}
-      <path d="M22 8l42 44M98 8L56 52" strokeWidth="2.2" />
-      <path d="M98 8c3-2 6 1 4 4" />
-      {/* drum body */}
+      {/* drum body (animated in the countdown) */}
+      <g className="chenda__body">
       <ellipse cx="60" cy="56" rx="34" ry="10" fill="var(--c-ivory)" />
       <path d="M26 56v68c0 6 15 10 34 10s34-4 34-10V56" />
       <ellipse cx="60" cy="56" rx="28" ry="7" strokeDasharray="1.5 3" />
@@ -353,6 +351,16 @@ export function Chenda({ className = '', ...rest }) {
       <path d="M26 92c0 6 15 10 34 10s34-4 34-10" />
       {/* strap */}
       <path d="M26 64c-10 10-12 30-6 46M94 64c10 10 12 30 6 46" opacity=".6" />
+      </g>
+      {/* ripples on the drum head where a stick lands */}
+      <ellipse className="chenda__hit chenda__hit--l" cx="58" cy="55" rx="10" ry="3" />
+      <ellipse className="chenda__hit chenda__hit--r" cx="62" cy="55" rx="10" ry="3" />
+      {/* sticks, pivoting at the hand end */}
+      <path className="chenda__stick chenda__stick--l" d="M22 8l42 44" strokeWidth="2.2" />
+      <g className="chenda__stick chenda__stick--r">
+        <path d="M98 8L56 52" strokeWidth="2.2" />
+        <path d="M98 8c3-2 6 1 4 4" />
+      </g>
     </svg>
   );
 }
