@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { wedding } from '../../data/wedding';
 import { ASSETS } from '../../data/assets';
 import { SectionHeading } from '../../components/ui/SectionHeading';
@@ -30,8 +31,19 @@ function Profile({ role, person, image, side }) {
 
 /** Section 03 — Meet the Couple: two matching cards, portraits on the outer sides */
 export function MeetTheCouple() {
+  /* the corner fronds fade in as the section scrolls into view, and out as it leaves */
+  const ref = useRef(null);
+  const [inView, setInView] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !('IntersectionObserver' in window)) return undefined;
+    const io = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold: 0.25 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   return (
-    <section id="couple" className="section couple" aria-labelledby="couple-title">
+    <section id="couple" ref={ref} className={`section couple ${inView ? 'is-in-view' : ''}`} aria-labelledby="couple-title">
       <CoconutFrond className="couple__frond couple__frond--tl" />
       <CoconutFrond className="couple__frond couple__frond--br" />
       <div className="container">

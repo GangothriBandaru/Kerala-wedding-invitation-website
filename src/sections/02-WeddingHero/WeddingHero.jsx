@@ -1,11 +1,12 @@
+import { useEffect, useRef } from 'react';
 import { wedding } from '../../data/wedding';
 import { ASSETS, asset } from '../../data/assets';
 import { useParallax } from '../../hooks/useParallax';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
-import { KasavuEdge } from '../../components/ui/KasavuDivider';
+import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { LotusBloom } from '../../components/motifs/Motifs';
 import { Petal } from '../../components/motifs/Botanicals';
-import { LotusLakeLayer, LakePalms, LakeForeground } from './LotusLakeScene';
+import { LotusLakeLayer, LakePalms, LakeForeground, FlowingWater } from './LotusLakeScene';
 import './WeddingHero.css';
 
 /* Drifting lotus petals: [start %, delay s, duration s, size px, tone] */
@@ -35,7 +36,42 @@ export function WeddingHero({ ready }) {
   const isMobile = useMediaQuery('(max-width: 720px), (max-aspect-ratio: 4/5)');
   const variant = isMobile ? 'mobile' : 'desktop';
   const bgRef = useParallax(0.12);
-  const fgRef = useParallax(-0.08);
+  const heroRef = useRef(null);
+  const reduced = useReducedMotion();
+
+  /* Layered parallax: each depth slice is its own compositor layer, moved with a
+     transform on every animation frame while scrolling — no repaints, so it stays smooth.
+     data-depth = how many px that slice sinks by the time the hero has scrolled away. */
+  useEffect(() => {
+    const el = heroRef.current;
+    if (!el || reduced) return undefined;
+    const layers = [...el.querySelectorAll('[data-depth]')];
+    const text = el.querySelector('.hero__content');
+    const phone = window.matchMedia('(max-width: 720px), (max-aspect-ratio: 4/5)');
+    const tablet = window.matchMedia('(max-width: 1100px)');
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const k = phone.matches ? 0 : tablet.matches ? 0.5 : 1;
+      const p = Math.min(1, Math.max(0, window.scrollY / el.offsetHeight)) * k;
+      for (const l of layers) l.style.transform = `translate3d(0, ${(p * l.dataset.depth).toFixed(1)}px, 0)`;
+      if (text) {
+        text.style.transform = `translate3d(0, ${(-p * 120).toFixed(1)}px, 0)`;
+        text.style.opacity = String(1 - p * 0.9);
+      }
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      cancelAnimationFrame(frame);
+    };
+  }, [reduced]);
 
   const pick = (desk, mob) => (isMobile ? asset(mob) || asset(desk) : asset(desk) || asset(mob));
   const scene = pick(ASSETS.heroScene, ASSETS.heroSceneMobile);
@@ -47,11 +83,13 @@ export function WeddingHero({ ready }) {
   };
   const backPalms = all(ASSETS.heroPalmsBack);
   const frontPalms = all(ASSETS.heroPalmsFront);
+  const palmLayers = ASSETS.heroPalmLayers.map(all);
+  const layers = palmLayers.every(Boolean) ? palmLayers : undefined;
   const mode = scene && boat ? 'layered' : single ? 'single' : 'illustrated';
   const alt = `${wedding.groom.firstName} and ${wedding.bride.firstName} in a traditional boat on a Kerala lotus lake`;
 
   return (
-    <section id="hero" className={`hero hero--${mode} ${ready ? 'is-ready' : ''}`} aria-labelledby="hero-title">
+    <section id="hero" ref={heroRef} className={`hero hero--${mode} ${ready ? 'is-ready' : ''}`} aria-labelledby="hero-title">
       <div className="hero__media" ref={bgRef}>
         {mode === 'layered' && (
           <>
@@ -62,9 +100,26 @@ export function WeddingHero({ ready }) {
         {mode === 'single' && <img className="hero__layer hero__layer--bg" src={single} alt={alt} fetchpriority="high" />}
         {mode === 'illustrated' && (
           <>
-            <LotusLakeLayer variant={variant} layer="bg" className="hero__layer hero__layer--bg" palms={frontPalms && backPalms} />
-            {frontPalms && backPalms && <LakePalms variant={variant} images={frontPalms} drop className="hero__layer hero__layer--bg hero__palms" />}
-            {frontPalms && backPalms && <LakePalms variant={variant} images={frontPalms} side="left" className="hero__layer hero__layer--bg hero__palms-left" />}
+            {/* depth slices, farthest first (see the parallax effect above) */}
+            <div className="hero__depth" data-depth="230">
+              <LotusLakeLayer variant={variant} layer="bg" part="sky" className="hero__layer hero__layer--bg" palms={frontPalms && backPalms} />
+            </div>
+            <div className="hero__depth" data-depth="150">
+              <LotusLakeLayer variant={variant} layer="bg" part="far" className="hero__layer hero__layer--bg" palms={frontPalms && backPalms} />
+            </div>
+            <div className="hero__depth" data-depth="100">
+              <LotusLakeLayer variant={variant} layer="bg" part="hills" className="hero__layer hero__layer--bg" palms={frontPalms && backPalms} />
+            </div>
+            <div className="hero__depth" data-depth="0">
+              <LotusLakeLayer variant={variant} layer="bg" part="water" className="hero__layer hero__layer--bg" palms={frontPalms && backPalms} />
+              <LotusLakeLayer variant={variant} layer="bg" part="waterfx" className="hero__layer hero__layer--bg" palms={frontPalms && backPalms} />
+            </div>
+            <div className="hero__depth" data-depth="45">
+              <LotusLakeLayer variant={variant} layer="bg" part="near" className="hero__layer hero__layer--bg" palms={frontPalms && backPalms} />
+              {frontPalms && backPalms && <LakePalms variant={variant} images={frontPalms} layers={layers} drop className="hero__layer hero__layer--bg hero__palms" />}
+              {frontPalms && backPalms && <LakePalms variant={variant} images={frontPalms} layers={layers} side="left" className="hero__layer hero__layer--bg hero__palms-left" />}
+            </div>
+            <FlowingWater variant={variant} className="hero__layer hero__layer--back" />
             <LotusLakeLayer variant={variant} layer="back" className="hero__layer hero__layer--back" />
             <LotusLakeLayer variant={variant} layer="boat" className="hero__layer hero__layer--boat" boatImage={boat} />
             <LotusLakeLayer variant={variant} layer="front" className="hero__layer hero__layer--front" />
@@ -84,7 +139,7 @@ export function WeddingHero({ ready }) {
 
       {/* Illustrated foreground only: the realistic hero-foreground-lotus.png was removed at the couple's request */}
       {mode === 'illustrated' && (
-        <div className="hero__fg" ref={fgRef} aria-hidden="true">
+        <div className="hero__fg" aria-hidden="true">
           <LakeForeground className="hero__fg-art" />
         </div>
       )}
@@ -117,7 +172,6 @@ export function WeddingHero({ ready }) {
         </div>
       </div>
 
-      <KasavuEdge position="bottom" />
     </section>
   );
 }

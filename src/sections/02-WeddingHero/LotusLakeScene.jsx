@@ -559,6 +559,7 @@ function Defs({ id, C }) {
 /* Coconut-tree artwork: [pixel width, pixel height, x of the trunk base] */
 const PALM_BACK = [[420, 560, 215], [420, 600, 255], [420, 480, 185]];
 const PALM_FRONT = [[900, 1150, 600], [900, 1300, 480], [900, 960, 520]];
+const PALM_CROWN = [[405, 400], [445, 400], [430, 400]];
 
 /* [artwork, trunk x, ground y, height]. The distant trees run along the whole
    shore; they stay pale so the names and the couple remain clear. */
@@ -587,6 +588,33 @@ function PalmImage({ src, art, x, y, h }) {
   const [w0, h0, base] = art;
   const k = h / h0;
   return <image className="lake-palm" href={src} x={x - base * k} y={y - h} width={w0 * k} height={h} />;
+}
+
+/** A foreground palm in three layers: back fronds, trunk, front fronds and coconuts.
+    The two frond layers sway together around the crown; the trunk stays still. */
+function SwayingPalm({ layers, a, x, y, h, i }) {
+  const [w0, h0, base] = PALM_FRONT[a];
+  const k = h / h0;
+  const left = x - base * k;
+  const top = y - h;
+  const [cx, cy] = PALM_CROWN[a];
+  const style = {
+    transformOrigin: `${(left + cx * k).toFixed(1)}px ${(top + cy * k).toFixed(1)}px`,
+    animationDuration: `${(6.2 + i * 1.3).toFixed(1)}s`,
+    animationDelay: `${(-i * 2.1).toFixed(1)}s`,
+  };
+  const img = (src) => <image href={src} x={left} y={top} width={w0 * k} height={h} />;
+  return (
+    <g className="lake-palm">
+      <g className="palm-crown" style={style}>
+        {img(layers[a][0])}
+      </g>
+      {img(layers[a][1])}
+      <g className="palm-crown" style={style}>
+        {img(layers[a][2])}
+      </g>
+    </g>
+  );
 }
 
 /** Foreground coconut trees, pinned to the right (or left) edge at every screen width */
@@ -635,22 +663,96 @@ function FallingCoconut({ variant }) {
   );
 }
 
-export function LakePalms({ variant, images, side = 'front', drop = false, className = '' }) {
+export function LakePalms({ variant, images, layers, side = 'front', drop = false, className = '' }) {
   const { w, h } = LAKE[variant];
   return (
     <svg className={className} viewBox={`0 0 ${w} ${h}`} preserveAspectRatio={side === 'left' ? 'xMinYMid slice' : 'xMaxYMid slice'} aria-hidden="true" focusable="false">
-      {(PALMS[variant][side] ?? []).map(([a, x, y, ht]) => (
-        <PalmImage key={x} src={images[a]} art={PALM_FRONT[a]} x={x} y={y} h={ht} />
-      ))}
-      {drop && side === 'front' && <FallingCoconut variant={variant} />}
+      <g>
+        {(PALMS[variant][side] ?? []).map(([a, x, y, ht], i) =>
+          layers ? (
+            <SwayingPalm key={x} layers={layers} a={a} x={x} y={y} h={ht} i={i + (side === 'left' ? 3 : 0)} />
+          ) : (
+            <PalmImage key={x} src={images[a]} art={PALM_FRONT[a]} x={x} y={y} h={ht} />
+          ),
+        )}
+        {drop && side === 'front' && <FallingCoconut variant={variant} />}
+      </g>
     </svg>
   );
 }
 
-function BackgroundLayer({ S, id, variant, palms }) {
+/** A small soaring bird: slim body, swept wings that beat slowly (faces right; flip faces left) */
+function Bird({ x, y, s = 1, d = 0, flip = false }) {
+  return (
+    <g transform={`translate(${f(x)} ${f(y)}) scale(${flip ? -s : s} ${s})`} fill="#5d6658">
+      <g className="bird" style={{ animationDelay: `${-d}s` }}>
+        <path className="bird__wing" d="M-1 0C-4 -2 -8 -8 -15 -8.6C-10.5 -6.2 -6.5 -2.6 -2.4 1.2Z" />
+        <path className="bird__wing" d="M1 0C3.6 -2.6 7.6 -9 14.6 -10C10 -7 6.6 -2.8 2.6 1.2Z" />
+        <path d="M-6.5 0.6C-4 -0.6 0 -1.2 3.6 -0.8C5.4 -0.8 6.6 -1.6 7.4 -1C7 0 5.8 0.6 4 1.2C0 2 -3.6 1.6 -6.5 0.6Z" />
+        <path d="M-6 0.5L-9.2 -0.6L-8.6 1.6Z" />
+      </g>
+    </g>
+  );
+}
+
+/** The pond's current: soft, wide bands of light that ripple and drift slowly across the water.
+    Each band is a gentle wave; two copies side by side loop without a seam. */
+export function FlowingWater({ variant, className = '' }) {
+  const { w, h, horizon } = LAKE[variant];
+  const uid = useId().replace(/:/g, '');
+  const rnd = seeded(variant === 'mobile' ? 31 : 13);
+  const count = variant === 'mobile' ? 11 : 16;
+  const bands = Array.from({ length: count }, (_, i) => {
+    const t = (i + 0.3 + rnd() * 0.5) / count; // 0 at the horizon → 1 at the front
+    const waves = 3 + Math.floor(rnd() * 3); // whole waves per tile so the loop is seamless
+    const amp = 1.2 + t * 6;
+    const phase = rnd() * Math.PI * 2;
+    const y0 = horizon + 10 + Math.pow(t, 1.2) * (h - horizon - 30);
+    let d = '';
+    for (let k = 0; k <= 96; k++) {
+      const x = (k / 96) * w * 2;
+      const y = y0 + Math.sin((x / w) * Math.PI * 2 * waves + phase) * amp;
+      d += `${k ? 'L' : 'M'}${f(x)} ${f(y)}`;
+    }
+    return { d, wid: 2 + t * 9, op: 0.05 + t * 0.07 + rnd() * 0.03, bob: 3.5 + rnd() * 3, delay: -rnd() * 6 };
+  });
+  return (
+    <svg className={className} viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id={`flow-fade-${uid}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#fff" stopOpacity="0" />
+          <stop offset=".1" stopColor="#fff" />
+        </linearGradient>
+        <mask id={`flow-mask-${uid}`} maskUnits="userSpaceOnUse" x="0" y={horizon} width={w} height={h - horizon}>
+          <rect x="0" y={horizon} width={w} height={h - horizon} fill={`url(#flow-fade-${uid})`} />
+        </mask>
+      </defs>
+      <g mask={`url(#flow-mask-${uid})`} fill="none" stroke="#fffdf4" strokeLinecap="round" strokeLinejoin="round">
+        <g className="lake-flow" style={{ '--flow-w': `${w}px` }}>
+          {bands.map((b, i) => (
+            <g key={i} className="lake-flow__band" style={{ animationDuration: `${b.bob}s`, animationDelay: `${b.delay}s` }}>
+              <path d={b.d} strokeWidth={b.wid} opacity={b.op} />
+            </g>
+          ))}
+        </g>
+      </g>
+    </svg>
+  );
+}
+
+/* [x, y, radius] — open water, clear of the boat and the text */
+const RIPPLES = {
+  desktop: [[330, 640, 34], [610, 700, 42], [1060, 690, 38], [1210, 760, 46], [450, 800, 40], [240, 720, 26], [900, 640, 24], [1340, 690, 30], [700, 610, 20], [1120, 820, 34]],
+  mobile: [[170, 960, 22], [700, 1010, 24], [380, 1280, 28], [560, 940, 16], [260, 1120, 20], [760, 1180, 22]],
+};
+
+/** part: draw one depth slice of the background ('sky' | 'far' | 'hills' | 'water' | 'waterfx' | 'near'),
+    or everything when omitted. The hero stacks the slices and moves them at different speeds. */
+function BackgroundLayer({ S, id, variant, palms, part }) {
+  const show = (p) => !part || part === p;
   const { C, canopyFar, canopyNear, farPalms, nearPalms } = S;
   const { w, h, horizon, sun } = C;
-  const banks = (
+  const farBank = (
     <>
       {canopyFar.map(([x, y, r], i) => (
         <circle key={`cf${i}`} cx={x} cy={y} r={r} fill={i % 3 ? '#a3ae94' : '#97a389'} />
@@ -658,17 +760,29 @@ function BackgroundLayer({ S, id, variant, palms }) {
       {palms
         ? PALMS[variant].back.map(([a, x, y, ht]) => <PalmImage key={x} src={palms[a]} art={PALM_BACK[a]} x={x} y={y} h={ht} />)
         : farPalms.map((p, i) => <Palm key={`fp${i}`} palm={p} far />)}
+    </>
+  );
+  const hillsBank = (
+    <>
       {canopyNear.map(([x, y, r], i) => (
         <circle key={`cn${i}`} cx={x} cy={y} r={r} fill={i % 2 ? '#7d8f6c' : '#71845f'} />
       ))}
     </>
   );
+  const banks = (
+    <>
+      {farBank}
+      {hillsBank}
+    </>
+  );
   return (
     <>
-      {/* Sky */}
-      <rect width={w} height={horizon + 30} fill={`url(#${id('sky')})`} />
+      {/* Sky (extends above the frame so parallax never shows an edge) */}
+      {show('sky') && (
+      <g>
+      <rect y="-520" width={w} height={horizon + 550} fill={`url(#${id('sky')})`} />
       <circle cx={sun.x} cy={sun.y} r={w * 0.3} fill={`url(#${id('sun')})`} />
-      <g fill="#ffffff" opacity=".55" filter={`url(#${id('blur8')})`}>
+      <g className="lake-clouds" fill="#ffffff" opacity=".55" filter={`url(#${id('blur8')})`}>
         <ellipse cx={w * 0.18} cy={h * 0.12} rx={w * 0.18} ry="26" />
         <ellipse cx={w * 0.55} cy={h * 0.08} rx={w * 0.22} ry="20" />
         <ellipse cx={w * 0.82} cy={h * 0.2} rx={w * 0.14} ry="18" />
@@ -680,17 +794,32 @@ function BackgroundLayer({ S, id, variant, palms }) {
           <path key={i} d={`M${sun.x} ${sun.y}L${sun.x + k * w - 60} ${h}L${sun.x + k * w + 40} ${h}Z`} />
         ))}
       </g>
-      {/* Distant birds */}
-      <g stroke="#6d7466" strokeWidth="1.6" fill="none" opacity=".6">
-        <path d={`M${w * 0.3} ${h * 0.2}q6-6 12 0q6-6 12 0`} />
-        <path d={`M${w * 0.34} ${h * 0.17}q5-5 10 0q5-5 10 0`} />
-        <path d={`M${w * 0.27} ${h * 0.16}q4-4 8 0q4-4 8 0`} />
+      {/* Distant birds, gliding slowly across */}
+      {/* three birds fly right from the left; three mirror them flying left */}
+      <g className="lake-birds lake-birds--l">
+        <Bird x={w * 0.3 + 12} y={h * 0.2} s={1.15} d={0} />
+        <Bird x={w * 0.34 + 10} y={h * 0.17} s={0.95} d={0.35} />
+        <Bird x={w * 0.27 + 8} y={h * 0.16} s={0.8} d={0.7} />
       </g>
+      <g className="lake-birds lake-birds--r">
+        <Bird x={w - (w * 0.3 + 12)} y={h * 0.2} s={1.15} d={0.2} flip />
+        <Bird x={w - (w * 0.34 + 10)} y={h * 0.17} s={0.95} d={0.55} flip />
+        <Bird x={w - (w * 0.27 + 8)} y={h * 0.16} s={0.8} d={0.9} flip />
+      </g>
+      </g>
+      )}
 
-      {/* Palm-lined far bank */}
-      <g>{banks}</g>
-      <rect y={horizon - 150} width={w} height="170" fill={`url(#${id('haze')})`} />
+      {/* Palm-lined far bank, then the nearer hills under a soft haze */}
+      {show('far') && <g>{farBank}</g>}
+      {show('hills') && (
+        <g>
+          {hillsBank}
+          <rect y={horizon - 150} width={w} height="170" fill={`url(#${id('haze')})`} />
+        </g>
+      )}
 
+      {show('water') && (
+      <g>
       {/* Water */}
       <rect y={horizon} width={w} height={h - horizon} fill={`url(#${id('water')})`} />
       {/* Reflections of the bank */}
@@ -702,6 +831,11 @@ function BackgroundLayer({ S, id, variant, palms }) {
       </g>
       {/* Sun glitter on the water */}
       <ellipse cx={sun.x} cy={horizon + 40} rx={w * 0.08} ry="60" fill="#fff6e2" opacity=".35" filter={`url(#${id('blur8')})`} />
+      </g>
+      )}
+      {/* animated water details live in their own slice, so the blurred water never repaints */}
+      {show('waterfx') && (
+      <g>
       <g className="lake-shimmer" stroke="#fffaf0" strokeLinecap="round">
         {Array.from({ length: 14 }, (_, i) => {
           const y = horizon + 8 + i * 7;
@@ -709,8 +843,18 @@ function BackgroundLayer({ S, id, variant, palms }) {
           return <path key={i} d={`M${sun.x - len / 2 + ((i * 37) % 50) - 25} ${y}h${len}`} strokeWidth={1.6 - i * 0.06} opacity={0.7 - i * 0.03} />;
         })}
       </g>
+      {/* a few slow ripple rings on the open water */}
+      <g className="lake-ripple-spots" fill="none" stroke="#f6f2e4" strokeWidth="1.1">
+        {RIPPLES[variant].map(([x, y, r], i) => (
+          <ellipse key={i} cx={x} cy={y} rx={r} ry={r * 0.22} style={{ animationDelay: `${-i * 1.7}s` }} />
+        ))}
+      </g>
+      </g>
+      )}
 
       {/* Near-bank greenery & framing coconut palms */}
+      {show('near') && (
+      <g>
       <path
         d={`M-20 ${horizon + 40}Q${w * 0.08} ${horizon - 40} ${w * 0.2} ${horizon + 10}L${w * 0.2} ${horizon + 40}Z`}
         fill="#4b6342"
@@ -720,6 +864,8 @@ function BackgroundLayer({ S, id, variant, palms }) {
         fill="#4b6342"
       />
       {!palms && nearPalms.map((p, i) => <Palm key={`np${i}`} palm={p} id={id} />)}
+      </g>
+      )}
     </>
   );
 }
@@ -730,9 +876,15 @@ function PadsLayer({ S, id, front }) {
   const sel = (y) => (front ? y > cut : y <= cut);
   return (
     <>
-      {pads.filter((p) => sel(p.y)).map((p, i) => (
-        <Pad key={i} p={p} id={id} />
-      ))}
+      {pads.filter((p) => sel(p.y)).map((p, i) =>
+        i % 6 === 0 ? (
+          <g key={i} className="lake-pad-drift" style={{ animationDelay: `${(-(i * 0.73) % 8).toFixed(2)}s` }}>
+            <Pad p={p} id={id} />
+          </g>
+        ) : (
+          <Pad key={i} p={p} id={id} />
+        ),
+      )}
       {emergent.filter((e) => sel(e.y)).map((e, i) => (
         <Emergent key={`e${i}`} e={e} id={id} />
       ))}
@@ -808,14 +960,14 @@ function BoatLayer({ S, id, image }) {
  * @param {string[]} [palms] distant coconut-tree artwork; replaces the drawn palms
  * @param {string} [boatImage] optional boat-and-couple artwork that replaces the drawn boat
  */
-export function LotusLakeLayer({ variant, layer, className = '', boatImage, palms }) {
+export function LotusLakeLayer({ variant, layer, part, className = '', boatImage, palms }) {
   const S = buildScene(variant);
   const { w, h } = S.C;
-  const id = (k) => `lake-${variant}-${layer}-${k}`;
+  const id = (k) => `lake-${variant}-${layer}${part ? `-${part}` : ''}-${k}`;
   return (
     <svg className={className} viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
       <Defs id={id} C={S.C} />
-      {layer === 'bg' && <BackgroundLayer S={S} id={id} variant={variant} palms={palms} />}
+      {layer === 'bg' && <BackgroundLayer S={S} id={id} variant={variant} palms={palms} part={part} />}
       {layer === 'back' && <PadsLayer S={S} id={id} />}
       {layer === 'boat' && <BoatLayer S={S} id={id} image={boatImage} />}
       {layer === 'front' && <PadsLayer S={S} id={id} front />}

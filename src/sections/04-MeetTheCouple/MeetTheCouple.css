@@ -11,8 +11,36 @@
   position: absolute;
   width: clamp(280px, 34vw, 520px);
   color: var(--c-leaf);
-  opacity: 0.22;
+  opacity: 0;
   pointer-events: none;
+  transition:
+    opacity 2.8s var(--ease-in-out),
+    translate 3.2s var(--ease-out);
+}
+
+/* hidden and tucked towards the corner until the section is on screen */
+.couple__frond--tl {
+  translate: -40px -30px;
+}
+
+.couple__frond--br {
+  translate: 40px 30px;
+}
+
+.couple.is-in-view .couple__frond {
+  opacity: 0.22;
+  translate: 0 0;
+}
+
+.couple.is-in-view .couple__frond--br {
+  transition-delay: 0.4s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .couple__frond {
+    transition: opacity 1.5s linear;
+    translate: 0 0;
+  }
 }
 
 .couple__frond--tl {

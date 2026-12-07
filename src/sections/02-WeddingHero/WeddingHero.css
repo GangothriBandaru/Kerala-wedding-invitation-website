@@ -65,15 +65,24 @@
 
 /* Gentle life in the water once visible */
 .lake-boat {
-  animation: bob 7s var(--ease-in-out) infinite alternate;
+  animation: bob 6.5s var(--ease-in-out) infinite alternate;
+}
+
+/* the boat floats and rocks gently on the water (about 0.7°) */
+.lake-boat {
+  transform-box: fill-box;
+  transform-origin: 50% 80%;
 }
 
 @keyframes bob {
-  from {
-    transform: translateY(-2px) rotate(-0.25deg);
+  0% {
+    transform: translateY(-3px) rotate(-0.7deg);
   }
-  to {
-    transform: translateY(3px) rotate(0.25deg);
+  50% {
+    transform: translateY(2px) rotate(0.1deg);
+  }
+  100% {
+    transform: translateY(-1px) rotate(0.7deg);
   }
 }
 
@@ -260,6 +269,167 @@
   .coconut-drop {
     display: none;
   }
+}
+
+/* ---------- Layered parallax: depth slices moved from JS (see WeddingHero.jsx) ---------- */
+.hero__depth {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+.hero__content {
+  will-change: transform, opacity;
+}
+
+/* ---------- Ambient life ---------- */
+/* palm crowns sway around the point where the fronds meet the trunk */
+.palm-crown {
+  transform-box: view-box;
+  animation: palm-sway 6.5s ease-in-out infinite alternate;
+}
+
+/* a breeze: an easy sway with a small extra push now and then */
+@keyframes palm-sway {
+  0% {
+    transform: rotate(-2.4deg);
+  }
+  35% {
+    transform: rotate(1deg);
+  }
+  55% {
+    transform: rotate(3.4deg);
+  }
+  70% {
+    transform: rotate(2.1deg);
+  }
+  100% {
+    transform: rotate(3deg);
+  }
+}
+
+.lake-birds {
+  animation: birds-glide 34s ease-in-out infinite alternate;
+}
+
+.lake-birds--r {
+  animation-name: birds-glide-r;
+}
+
+@keyframes birds-glide {
+  from {
+    transform: translate(0, 0);
+  }
+  to {
+    transform: translate(90px, -14px);
+  }
+}
+
+@keyframes birds-glide-r {
+  from {
+    transform: translate(0, 0);
+  }
+  to {
+    transform: translate(-90px, -14px);
+  }
+}
+
+/* slow wingbeats with a glide between them */
+.bird__wing {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: wing-beat 1.6s ease-in-out infinite;
+  animation-delay: inherit;
+}
+
+.bird {
+  animation-delay: 0s;
+}
+
+@keyframes wing-beat {
+  0%,
+  40%,
+  100% {
+    transform: scaleY(1);
+  }
+  15% {
+    transform: scaleY(-0.35);
+  }
+  28% {
+    transform: scaleY(0.75);
+  }
+}
+
+/* ---------- Flowing water: soft wave bands drift across and swell gently ---------- */
+.lake-flow {
+  animation: lake-flow 48s linear infinite;
+}
+
+@keyframes lake-flow {
+  to {
+    transform: translateX(calc(var(--flow-w) * -1));
+  }
+}
+
+.lake-flow__band {
+  animation: lake-swell 5s ease-in-out infinite alternate;
+}
+
+@keyframes lake-swell {
+  from {
+    transform: translateY(-1.5px);
+  }
+  to {
+    transform: translateY(1.5px);
+  }
+}
+
+
+.lake-ripple-spots ellipse {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: water-ring 8.5s ease-out infinite;
+}
+
+@keyframes water-ring {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  12% {
+    opacity: 0.45;
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+
+.lake-pad-drift {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pad-drift 8s ease-in-out infinite alternate;
+}
+
+@keyframes pad-drift {
+  from {
+    transform: translate(-2px, 0) rotate(-1deg);
+  }
+  to {
+    transform: translate(2.5px, 0.8px) rotate(1deg);
+  }
+}
+
+/* phones: keep the boat floating, drop the busier ambient pieces */
+@media (max-width: 720px), (max-aspect-ratio: 4/5) {
+  .lake-pad-drift,
+  .lake-birds,
+  .lake-clouds {
+    animation: none;
+  }
+
 }
 
 /* Soft ivory light behind the text for contrast against the sky */
@@ -573,9 +743,18 @@
   .lake-shimmer path,
   .lake-sway,
   .lake-boat,
-  .lake-ripples ellipse {
+  .lake-ripples ellipse,
+  .palm-crown,
+  .bird__wing,
+  .lake-flow,
+  .lake-flow__band,
+  .lake-birds,
+  .lake-ripple-spots ellipse,
+  .lake-pad-drift {
     animation: none;
   }
+
+
 
   .hero__anim {
     filter: none;

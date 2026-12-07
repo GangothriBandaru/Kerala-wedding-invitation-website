@@ -29,16 +29,6 @@
 }
 
 /* ---------- The pond flows: drifting light streaks, pads riding the current ---------- */
-.footer__flow-band {
-  animation: pond-flow 38s linear infinite;
-}
-
-@keyframes pond-flow {
-  to {
-    transform: translateX(calc(var(--flow-w) * -1));
-  }
-}
-
 .footer__pads {
   animation: pads-drift 9s var(--ease-in-out) infinite alternate;
 }
@@ -58,7 +48,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .footer__flow-band,
   .footer__pads {
     animation: none;
   }

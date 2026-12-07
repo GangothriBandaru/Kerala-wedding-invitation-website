@@ -72,7 +72,7 @@
   overflow: hidden;
   border: 1px solid rgba(184, 154, 98, 0.45);
   border-radius: var(--card-radius);
-  background: linear-gradient(180deg, var(--c-sage-soft), var(--c-sage)); /* as Meet the Couple */
+  background: linear-gradient(180deg, #fbefea, #f1d8d2); /* lotus blush, as the celebration cards */
   box-shadow: 0 34px 60px -30px rgba(10, 20, 12, 0.7);
 }
 
@@ -140,12 +140,12 @@
 .venue__when {
   width: 100%;
   margin: 0.4rem 0 0;
-  border-top: 1px solid rgba(101, 118, 92, 0.3);
+  border-top: 1px solid rgba(176, 116, 112, 0.32);
 }
 
 .venue__when > div {
   padding-block: 0.9rem;
-  border-bottom: 1px solid rgba(101, 118, 92, 0.3);
+  border-bottom: 1px solid rgba(176, 116, 112, 0.32);
 }
 
 .venue__when dt {
@@ -177,7 +177,7 @@
   gap: 0.6em;
   min-height: 50px;
   padding: 0 1.8em;
-  border: 1px solid var(--c-gold);
+  border: 1px solid rgba(140, 68, 78, 0.55);
   border-radius: var(--radius-pill);
   background: transparent;
   font-family: var(--font-body);
@@ -200,18 +200,19 @@
 
 .venue__btn--gold {
   border-color: transparent;
-  background: linear-gradient(180deg, #e4cd93, #c4a464);
-  color: var(--c-forest-deep);
-  box-shadow: 0 12px 24px -12px rgba(196, 164, 100, 0.8);
+  /* deep lotus rose: reads clearly on the blush card */
+  background: linear-gradient(180deg, #a85a63, #84404b);
+  color: #fdf6ee;
+  box-shadow: 0 12px 24px -12px rgba(132, 64, 75, 0.75);
 }
 
 .venue__btn--gold:hover {
-  background: linear-gradient(180deg, #ecd9a6, #cdae6e);
+  background: linear-gradient(180deg, #b4666f, #8f4853);
   transform: translateY(-2px);
 }
 
 .venue__btn:focus-visible {
-  outline: 2px solid var(--c-gold-deep);
+  outline: 2px solid #84404b;
   outline-offset: 4px;
 }
 

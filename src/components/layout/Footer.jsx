@@ -1,7 +1,7 @@
 import { wedding } from '../../data/wedding';
 import { ASSETS, asset } from '../../data/assets';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
-import { LakePalms, LotusLakeLayer } from '../../sections/02-WeddingHero/LotusLakeScene';
+import { FlowingWater, LakePalms, LotusLakeLayer } from '../../sections/02-WeddingHero/LotusLakeScene';
 import { NalukettuHouse } from '../../sections/08-VenueDirections/NalukettuScene';
 import { LotusBloom, LotusCluster, Pookalam } from '../motifs/Motifs';
 import { Reveal } from '../ui/Reveal';
@@ -56,45 +56,6 @@ function LakeHouse({ variant }) {
   );
 }
 
-/** Soft light streaks drifting across the pond, so the water seems to flow.
-    Two identical tiles side by side scroll left forever without a seam. */
-function FlowingWater({ variant }) {
-  const [w, h, horizon] = variant === 'mobile' ? [900, 1600, 912] : [1600, 900, 600];
-  let seed = 7;
-  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  const streaks = [];
-  for (let i = 0; i < 46; i++) {
-    const t = Math.pow(rnd(), 1.4); // more streaks near the horizon
-    const y = horizon + 8 + t * (h - horizon - 20);
-    const len = (30 + rnd() * 70) * (0.5 + t * 1.4);
-    streaks.push({ x: rnd() * w, y, len, wid: 0.8 + t * 2.2, op: 0.4 + rnd() * 0.4 });
-  }
-  const tile = (dx) =>
-    streaks.map((s, i) => (
-      <path key={`${dx}-${i}`} d={`M${(s.x + dx).toFixed(1)} ${s.y.toFixed(1)}h${s.len.toFixed(1)}`} strokeWidth={s.wid} opacity={s.op} />
-    ));
-  return (
-    <svg className="footer__layer footer__flow" viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-      <defs>
-        <linearGradient id="footer-flow-fade" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#fff" stopOpacity="0" />
-          <stop offset=".08" stopColor="#fff" />
-          <stop offset="1" stopColor="#fff" stopOpacity=".6" />
-        </linearGradient>
-        <mask id="footer-flow-mask" maskUnits="userSpaceOnUse" x="0" y={horizon} width={w} height={h - horizon}>
-          <rect x="0" y={horizon} width={w} height={h - horizon} fill="url(#footer-flow-fade)" />
-        </mask>
-      </defs>
-      <g mask="url(#footer-flow-mask)">
-        <g className="footer__flow-band" stroke="#fffaf0" strokeLinecap="round" fill="none" style={{ '--flow-w': `${w}px` }}>
-          {tile(0)}
-          {tile(w)}
-        </g>
-      </g>
-    </svg>
-  );
-}
-
 /** Section 09 — Footer: the hero's lotus lake with a nalukettu, then a Kasavu-edged panel */
 export function Footer({ hidden, music }) {
   const isMobile = useMediaQuery('(max-width: 720px), (max-aspect-ratio: 4/5)');
@@ -105,6 +66,9 @@ export function Footer({ hidden, music }) {
   };
   const front = all(ASSETS.heroPalmsFront);
   const back = front && all(ASSETS.heroPalmsBack);
+  /* split trunk / crown layers so the crowns sway in the breeze, as in the hero */
+  const palmLayers = ASSETS.heroPalmLayers.map(all);
+  const layers = palmLayers.every(Boolean) ? palmLayers : undefined;
   const { groom, bride, venue } = wedding;
 
   return (
@@ -112,9 +76,9 @@ export function Footer({ hidden, music }) {
       <div className="footer__scene">
         <LotusLakeLayer variant={variant} layer="bg" className="footer__layer" palms={back} />
         <LakeHouse variant={variant} />
-        {back && <LakePalms variant={variant} images={front} className="footer__layer" />}
-        {back && <LakePalms variant={variant} images={front} side="left" className="footer__layer footer__palms-left" />}
-        <FlowingWater variant={variant} />
+        {back && <LakePalms variant={variant} images={front} layers={layers} className="footer__layer" />}
+        {back && <LakePalms variant={variant} images={front} layers={layers} side="left" className="footer__layer footer__palms-left" />}
+        <FlowingWater variant={variant} className="footer__layer" />
         <LotusLakeLayer variant={variant} layer="back" className="footer__layer footer__pads" />
         <LotusLakeLayer variant={variant} layer="front" className="footer__layer footer__pads footer__pads--front" />
         <div className="footer__veil" aria-hidden="true" />

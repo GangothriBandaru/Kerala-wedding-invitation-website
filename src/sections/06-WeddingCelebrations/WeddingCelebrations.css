@@ -4,8 +4,9 @@
    ========================================================================== */
 .celebrations {
   background:
-    radial-gradient(ellipse 50% 40% at 0% 100%, var(--c-sage-soft), transparent 70%),
-    var(--c-ivory);
+    /* same backdrop as Venue & Directions */
+    radial-gradient(ellipse 55% 45% at 50% 60%, rgba(255, 255, 255, 0.85), transparent 72%),
+    linear-gradient(180deg, var(--c-sage-soft), var(--c-ivory) 55%, var(--c-biscuit-soft));
 }
 
 .celebrations__grid {
@@ -160,11 +161,11 @@
 }
 
 /* ---------- Two tones only: forest green and ivory, alternating ---------- */
-/* same soft sage gradient as the Meet the Couple background */
+/* soft lotus blush — the same tone is used for the venue card */
 .event--dark {
-  --accent: var(--c-gold-deep);
-  --line: rgba(101, 118, 92, 0.3);
-  background: linear-gradient(180deg, var(--c-sage-soft), var(--c-sage));
+  --accent: #9a5b5e;
+  --line: rgba(176, 116, 112, 0.32);
+  background: linear-gradient(180deg, #fbefea, #f1d8d2);
   color: var(--c-ink);
 }
 

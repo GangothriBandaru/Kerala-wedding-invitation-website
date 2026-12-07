@@ -54,6 +54,8 @@ export const ASSETS = {
   heroBoat: 'images/opening/hero-couple-boat.png',
   // Coconut trees (transparent): three for the foreground, three for the distance
   heroPalmsFront: ['01', '02', '03'].map((n) => `images/hero/coconut-palm-${n}.png`),
+  // the same palms split into layers so the crown can sway while the trunk stays still
+  heroPalmLayers: ['01', '02', '03'].map((n) => ['back', 'trunk', 'front'].map((l) => `images/hero/coconut-palm-${n}-${l}.png`)),
   heroPalmsBack: ['01', '02', '03'].map((n) => `images/hero/coconut-background-${n}.png`),
   heroBoatMobile: 'images/hero/hero-couple-boat-mobile.png',
 
