@@ -63,6 +63,60 @@
   transform: none;
 }
 
+/* ---------- Scroll glide: briefly pinned hero, boat on its own layer ---------- */
+.hero-track {
+  position: relative;
+}
+
+/* hero height + a short scroll distance for the glide (kept brief: no long scroll lock) */
+.hero-track--pinned {
+  height: calc(max(100svh, 640px) + 45svh);
+}
+
+@media (max-width: 720px), (max-aspect-ratio: 4/5) {
+  .hero-track--pinned {
+    height: calc(max(100svh, 640px) + 32svh);
+  }
+}
+
+.hero-pin {
+  position: sticky;
+  top: 0;
+  /* the boat stays inside the hero, like the lake it floats on */
+  overflow: clip;
+}
+
+/* same box as .hero__media, so the boat lines up with the lake exactly */
+.hero__boat {
+  position: absolute;
+  inset: -6% 0 -6%;
+  pointer-events: none;
+}
+
+.hero__boat.is-ready .hero__layer {
+  opacity: 1;
+  transform: none;
+}
+
+.hero__defocus {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  opacity: 0;
+  pointer-events: none;
+  /* a soft focus pull, not a heavy blur */
+  background: rgba(250, 246, 236, 0.06);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+
+@media (max-width: 720px), (max-aspect-ratio: 4/5) {
+  .hero__defocus {
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
+  }
+}
+
 /* Gentle life in the water once visible */
 .lake-boat {
   animation: bob 6.5s var(--ease-in-out) infinite alternate;

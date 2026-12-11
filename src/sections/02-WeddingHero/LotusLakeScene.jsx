@@ -975,6 +975,15 @@ export function LotusLakeLayer({ variant, layer, part, className = '', boatImage
   );
 }
 
+/** The boat-and-couple artwork's box in the scene's own units (matches BoatLayer's <image>) */
+export function boatBox(variant) {
+  const { boat, w, h } = LAKE[variant];
+  const imgW = boat.len * 1.2;
+  const imgH = imgW / 2.16;
+  const top = boat.y + boat.len * 0.085 - imgH * 0.97;
+  return { vw: w, vh: h, cx: boat.x, top, bottom: top + imgH, width: imgW };
+}
+
 /** Where the boat sits, as % of the composition — used to place the placeholder tag */
 export function boatPosition(variant) {
   const { boat, w, h } = LAKE[variant];
