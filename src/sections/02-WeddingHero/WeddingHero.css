@@ -52,69 +52,23 @@
 
 /* 3 · boat & couple glide into view */
 .hero__layer--boat {
-  transform: translateX(3%);
+  transform: translateX(42%);
+  /* drifts in slowly on the current, easing gently to rest (it bobs the whole way) */
   transition:
-    opacity 1.8s var(--ease-out) 1.3s,
-    transform 3s var(--ease-out) 1.3s;
+    opacity 2.4s var(--ease-out) 1.3s,
+    transform 9s cubic-bezier(0.3, 0.12, 0.25, 1) 1.3s;
+}
+
+/* carries the boat left as the hero scrolls away (set from JS) */
+.hero__boat-drift {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
 }
 
 .hero.is-ready .hero__layer {
   opacity: 1;
   transform: none;
-}
-
-/* ---------- Scroll glide: briefly pinned hero, boat on its own layer ---------- */
-.hero-track {
-  position: relative;
-}
-
-/* hero height + a short scroll distance for the glide (kept brief: no long scroll lock) */
-.hero-track--pinned {
-  height: calc(max(100svh, 640px) + 45svh);
-}
-
-@media (max-width: 720px), (max-aspect-ratio: 4/5) {
-  .hero-track--pinned {
-    height: calc(max(100svh, 640px) + 32svh);
-  }
-}
-
-.hero-pin {
-  position: sticky;
-  top: 0;
-  /* the boat stays inside the hero, like the lake it floats on */
-  overflow: clip;
-}
-
-/* same box as .hero__media, so the boat lines up with the lake exactly */
-.hero__boat {
-  position: absolute;
-  inset: -6% 0 -6%;
-  pointer-events: none;
-}
-
-.hero__boat.is-ready .hero__layer {
-  opacity: 1;
-  transform: none;
-}
-
-.hero__defocus {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  opacity: 0;
-  pointer-events: none;
-  /* a soft focus pull, not a heavy blur */
-  background: rgba(250, 246, 236, 0.06);
-  -webkit-backdrop-filter: blur(3px);
-  backdrop-filter: blur(3px);
-}
-
-@media (max-width: 720px), (max-aspect-ratio: 4/5) {
-  .hero__defocus {
-    -webkit-backdrop-filter: blur(2px);
-    backdrop-filter: blur(2px);
-  }
 }
 
 /* Gentle life in the water once visible */
@@ -214,8 +168,10 @@
 
 /* ---------- A coconut drops from the third palm into the pond ----------
    Plays once, a moment after the names and date have appeared. */
+/* a coconut drops into the pond every 5 seconds: it falls (≈1.05s), sinks with a splash and
+   rings, then quietly reappears in the crown for the next drop */
 .coconut-drop {
-  --t: 1.05s;
+  --cycle: 5s;
   --start: 4.6s;
   opacity: 0;
 }
@@ -225,15 +181,15 @@
 }
 
 .hero.is-ready .coconut-drop__x {
-  animation: coco-x var(--t) linear var(--start) forwards;
+  animation: coco-x var(--cycle) linear var(--start) infinite;
 }
 
 .hero.is-ready .coconut-drop__y {
-  animation: coco-y var(--t) cubic-bezier(0.55, 0, 1, 0.45) var(--start) forwards; /* gravity */
+  animation: coco-y var(--cycle) linear var(--start) infinite;
 }
 
 .hero.is-ready .coconut-drop__spin {
-  animation: coco-spin var(--t) linear var(--start) forwards;
+  animation: coco-spin var(--cycle) linear var(--start) infinite;
 }
 
 .coconut-drop__ring,
@@ -243,20 +199,21 @@
   transform-origin: center;
 }
 
+/* the splash starts as the coconut meets the water (21% of the cycle = 1.05s) */
 .hero.is-ready .coconut-drop__ring {
-  animation: coco-ring 1.6s var(--ease-out) calc(var(--start) + var(--t)) forwards;
+  animation: coco-ring var(--cycle) linear calc(var(--start) + 1.05s) infinite;
 }
 
 .hero.is-ready .coconut-drop__ring--1 {
-  animation-delay: calc(var(--start) + var(--t) + 0.25s);
+  animation-delay: calc(var(--start) + 1.3s);
 }
 
 .hero.is-ready .coconut-drop__ring--2 {
-  animation-delay: calc(var(--start) + var(--t) + 0.5s);
+  animation-delay: calc(var(--start) + 1.55s);
 }
 
 .hero.is-ready .coconut-drop__drop {
-  animation: coco-splash 0.7s cubic-bezier(0.2, 0.7, 0.4, 1) calc(var(--start) + var(--t)) forwards;
+  animation: coco-splash var(--cycle) linear calc(var(--start) + 1.05s) infinite;
 }
 
 @keyframes coco-show {
@@ -266,30 +223,59 @@
 }
 
 @keyframes coco-x {
-  to {
+  0% {
+    transform: translateX(0);
+  }
+  21%,
+  85% {
     transform: translateX(var(--dx));
+  }
+  86%,
+  100% {
+    transform: translateX(0);
   }
 }
 
-/* falls, then sinks out of sight under the surface */
+/* falls with gravity, sinks out of sight, then fades back into the crown */
 @keyframes coco-y {
   0% {
     transform: translateY(0);
     opacity: 1;
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
   }
-  92% {
+  21% {
     transform: translateY(var(--dy));
     opacity: 1;
   }
-  100% {
+  23% {
     transform: translateY(calc(var(--dy) + 6px)) scale(0.6);
     opacity: 0;
+  }
+  85% {
+    transform: translateY(calc(var(--dy) + 6px)) scale(0.6);
+    opacity: 0;
+  }
+  86% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
   }
 }
 
 @keyframes coco-spin {
-  to {
+  0% {
+    transform: rotate(0);
+  }
+  21%,
+  85% {
     transform: rotate(-24deg); /* only a slight turn as it drops */
+  }
+  86%,
+  100% {
+    transform: rotate(0);
   }
 }
 
@@ -297,7 +283,9 @@
   0% {
     opacity: 0.9;
     transform: scale(0.3);
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
   }
+  32%,
   100% {
     opacity: 0;
     transform: scale(2.4);
@@ -308,11 +296,13 @@
   0% {
     opacity: 1;
     transform: translate(0, 0);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
   }
-  60% {
+  8% {
     opacity: 1;
     transform: translate(var(--kx), var(--ky));
   }
+  14%,
   100% {
     opacity: 0;
     transform: translate(var(--kx), 0);

@@ -329,15 +329,18 @@ function buildScene(variant) {
   const { boat } = C;
   const clear = (x, y, pad = 0) =>
     Math.abs(x - boat.x) < boat.len * 0.58 + pad && y > boat.y - boat.len * 0.05 && y < boat.y + boat.len * 0.16;
+  // …and off the earthen banks and islets
+  const lands = landPolys(variant);
+  const onLand = (x, y) => lands.some((p) => insidePoly(x, y, p) || insidePoly(x, y + 8, p));
   const scene = {
     C,
     canopyFar,
     canopyNear,
     farPalms,
     nearPalms,
-    pads: pads.filter((p) => !clear(p.x, p.y, p.r * 0.6)),
-    emergent: emergent.filter((e) => !clear(e.x, e.y, e.r) && !(Math.abs(e.x - boat.x) < boat.len * 0.6 && e.y > boat.y)),
-    blooms: blooms.filter((b) => !clear(b.x, b.y)),
+    pads: pads.filter((p) => !clear(p.x, p.y, p.r * 0.6) && !onLand(p.x, p.y)),
+    emergent: emergent.filter((e) => !clear(e.x, e.y, e.r) && !(Math.abs(e.x - boat.x) < boat.len * 0.6 && e.y > boat.y) && !onLand(e.x, e.y)),
+    blooms: blooms.filter((b) => !clear(b.x, b.y) && !onLand(b.x, b.y)),
   };
   cache.set(variant, scene);
   return scene;
@@ -553,6 +556,224 @@ function Defs({ id, C }) {
   );
 }
 
+
+/* ------------------------------------------------------------------ */
+/* Natural land: earthen banks, pond islets, distant land & groves     */
+/* ------------------------------------------------------------------ */
+/** Smooth curve through points (Catmull-Rom → cubic); returns the "C…" segments */
+function smoothPath(pts) {
+  let d = '';
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[i - 1] || pts[i];
+    const p1 = pts[i];
+    const p2 = pts[i + 1];
+    const p3 = pts[i + 2] || p2;
+    d += `C${f(p1[0] + (p2[0] - p0[0]) / 6)} ${f(p1[1] + (p2[1] - p0[1]) / 6)} ${f(p2[0] - (p3[0] - p1[0]) / 6)} ${f(p2[1] - (p3[1] - p1[1]) / 6)} ${f(p2[0])} ${f(p2[1])}`;
+  }
+  return d;
+}
+/** Closed land shape: top edge left→right, then the waterline back right→left */
+const landPath = (top, water) => `M${f(top[0][0])} ${f(top[0][1])}${smoothPath(top)}L${f(water[0][0])} ${f(water[0][1])}${smoothPath(water)}Z`;
+
+function insidePoly(x, y, poly) {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i];
+    const [xj, yj] = poly[j];
+    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+
+/* Earthen banks the foreground palms grow from — drawn with the palms (same screen pinning).
+   top: upper edge left→right; water: waterline right→left; mounds: [x, y, rx] soil at trunk
+   bases; shrubs: [x, y, size] small tropical plants */
+const BANKS = {
+  desktop: {
+    left: {
+      top: [[-60, 574], [0, 583], [62, 593], [130, 601], [200, 612], [262, 625], [316, 643], [342, 656]],
+      water: [[314, 664], [262, 669], [206, 664], [150, 672], [90, 676], [20, 680], [-60, 683]],
+      mounds: [[192, 615, 30], [90, 621, 22]],
+      shrubs: [[250, 624, 0.8], [306, 645, 0.7], [20, 588, 1]],
+    },
+    front: {
+      top: [[1290, 652], [1332, 629], [1386, 613], [1440, 604], [1500, 598], [1570, 594], [1660, 590]],
+      water: [[1660, 694], [1602, 688], [1546, 693], [1490, 683], [1430, 677], [1380, 671], [1332, 663], [1298, 658]],
+      mounds: [[1480, 623, 28], [1532, 631, 24], [1580, 637, 22]],
+      shrubs: [[1372, 618, 0.9], [1424, 608, 1]],
+    },
+  },
+  mobile: {
+    left: {
+      top: [[-30, 905], [40, 900], [110, 907], [170, 923], [206, 941]],
+      water: [[180, 949], [120, 953], [50, 956], [-30, 957]],
+      mounds: [],
+      shrubs: [[62, 902, 0.9], [140, 914, 0.8]],
+    },
+    front: {
+      top: [[690, 949], [732, 931], [790, 919], [850, 911], [940, 905]],
+      water: [[940, 993], [880, 986], [820, 979], [760, 971], [712, 959]],
+      mounds: [[862, 941, 16], [884, 946, 14]],
+      shrubs: [[760, 926, 0.8]],
+    },
+  },
+};
+
+/* Small raised islets of earth in the pond, with a few coconut trees: [art, x, ground y, height] */
+const ISLETS = {
+  desktop: [],
+  mobile: [],
+};
+
+/* Groves on the distant land: [centre x, trees] per cluster, spaced so each palm reads on
+   its own (trunk + crown), with open sky between clusters */
+const GROVES = {
+  desktop: {
+    far: {
+      /* clusters, then single palms filling the open stretches of shore */
+      clusters: [[40, 2], [200, 3], [380, 2], [560, 3], [740, 2], [930, 3], [1110, 2], [1290, 3], [1470, 2], [1590, 1], [150, 1], [284, 1], [482, 1], [683, 1], [833, 1], [1059, 1], [1240, 1], [1408, 1]],
+      gap: 30,
+      h: [52, 84],
+    },
+    mid: { clusters: [[60, 2], [300, 1], [470, 2], [640, 1], [1000, 2], [1180, 1], [1340, 2], [1540, 1]], gap: 58, h: [110, 158] },
+  },
+  mobile: {
+    far: { clusters: [[40, 2], [210, 2], [390, 2], [570, 2], [750, 2], [880, 1]], gap: 22, h: [40, 62] },
+    mid: { clusters: [[30, 1], [200, 2], [470, 1], [640, 2], [820, 1]], gap: 40, h: [66, 100] },
+  },
+};
+
+const groveCache = new Map();
+function grove(variant, depth) {
+  const key = `${variant}-${depth}`;
+  if (groveCache.has(key)) return groveCache.get(key);
+  const { clusters, gap, h } = GROVES[variant][depth];
+  const { horizon } = LAKE[variant];
+  const rnd = seeded(depth === 'far' ? 71 : 83);
+  const trees = [];
+  clusters.forEach(([cx, n], c) => {
+    for (let k = 0; k < n; k++) {
+      /* [art, x, ground y, height, mirrored] — every other palm leans the other way */
+      trees.push([(c + k) % 3, cx + (k - (n - 1) / 2) * gap + (rnd() - 0.5) * gap * 0.3, horizon - (depth === 'far' ? 9 : 4) - rnd() * 3, h[0] + rnd() * (h[1] - h[0]), (c + k) % 2 === 1]);
+    }
+  });
+  groveCache.set(key, trees);
+  return trees;
+}
+
+/* Distant land strips: a gently rolling top edge (no blobs) */
+function ridge(variant, base, amp, step, ph) {
+  const { w } = LAKE[variant];
+  return Array.from({ length: Math.ceil((w + 160) / step) + 1 }, (_, i) => {
+    const x = -80 + i * step;
+    return [x, base - amp * (0.5 + 0.5 * Math.sin(x * 0.011 + ph) * Math.cos(x * 0.0047 + ph * 2))];
+  });
+}
+
+/** Where land sits in the lake's own coordinates — the lotus field keeps clear of it */
+function landPolys(variant) {
+  const B = BANKS[variant];
+  return [B.left, B.front, ...ISLETS[variant]].map((l) => [...l.top, ...l.water]);
+}
+
+/** Gradients for the land, in a few distance tones */
+function LandDefs({ id }) {
+  const tones = {
+    near: ['#b49b76', '#8c7255', '#9db182', '#7d9566'],
+    isle: ['#bcaa88', '#a08b6c', '#a9b990', '#93a67c'],
+  };
+  return (
+    <defs>
+      {Object.entries(tones).map(([k, [s0, s1, g0, g1]]) => (
+        <g key={k}>
+          <linearGradient id={id(`soil-${k}`)} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor={s0} />
+            <stop offset="1" stopColor={s1} />
+          </linearGradient>
+          <linearGradient id={id(`grass-${k}`)} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor={g0} />
+            <stop offset="1" stopColor={g1} />
+          </linearGradient>
+        </g>
+      ))}
+      <linearGradient id={id('land-far')} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#bcc5ae" />
+        <stop offset="1" stopColor="#aeb99f" />
+      </linearGradient>
+      <linearGradient id={id('land-mid')} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#a5b392" />
+        <stop offset="1" stopColor="#93a47f" />
+      </linearGradient>
+      <filter id={id('soft')} x="-5%" y="-20%" width="110%" height="140%">
+        <feGaussianBlur stdDeviation="2.2" />
+      </filter>
+      {/* distance: softer colour for the background palms */}
+      <filter id={id('dist')}>
+        <feColorMatrix type="saturate" values=".72" />
+      </filter>
+    </defs>
+  );
+}
+
+/** A patch of raised earth: soil body with a visible lip at the water, a grass cap,
+    tufts along the top, soil mounds where trunks emerge and small tropical plants */
+function Land({ land, id, tone = 'near', lip = 9, seed = 1 }) {
+  const { top, water, mounds = [], shrubs = [] } = land;
+  const rnd = seeded(seed);
+  const cap = water.map(([x, y]) => [x, y - lip]);
+  const tufts = [];
+  for (let i = 0; i < top.length - 1; i++) {
+    const [x0, y0] = top[i];
+    const [x1, y1] = top[i + 1];
+    for (let t = 0.15; t < 1; t += 0.32) {
+      const p = [x0 + (x1 - x0) * t, y0 + (y1 - y0) * t + 2];
+      for (let k = 0; k < 3; k++) tufts.push(blade(p, -Math.PI / 2 + (k - 1) * 0.45 + (rnd() - 0.5) * 0.3, 5 + rnd() * 6, 1.4, 0));
+    }
+  }
+  return (
+    <g>
+      {/* soft reflection of the bank on the water */}
+      <path d={landPath([...water].reverse(), water.map(([x, y]) => [x, y + lip * 1.6]))} fill="#4f5b3e" opacity=".22" filter={`url(#${id('soft')})`} />
+      <path d={landPath(top, water)} fill={`url(#${id(`soil-${tone}`)})`} />
+      <path d={landPath(top, cap)} fill={`url(#${id(`grass-${tone}`)})`} />
+      {/* damp earth where the bank meets the water */}
+      <path d={`M${f(water[0][0])} ${f(water[0][1])}${smoothPath(water)}`} fill="none" stroke="#5e4b36" strokeWidth="1.6" opacity=".45" />
+      <path d={`M${f(cap[0][0])} ${f(cap[0][1] + 3)}${smoothPath(cap.map(([x, y]) => [x, y + 3]))}`} fill="none" stroke="#7a6148" strokeWidth="1" opacity=".35" />
+      <g fill={tone === 'near' ? '#6f8858' : '#849a6c'} opacity=".75">
+        {tufts.map((d, i) => (
+          <path key={i} d={d} />
+        ))}
+      </g>
+      {mounds.map(([x, y, r]) => (
+        <g key={x}>
+          <ellipse cx={x} cy={y + 2} rx={r} ry={r * 0.24} fill="#9c835f" />
+          <ellipse cx={x} cy={y} rx={r * 0.7} ry={r * 0.16} fill="#ae9672" />
+        </g>
+      ))}
+      {shrubs.map(([x, y, s], j) => (
+        <g key={j} fill={j % 2 ? '#6b8653' : '#5f7a4a'}>
+          {Array.from({ length: 9 }, (_, k) => {
+            const a = -Math.PI / 2 + (k - 4) * 0.32 + (rnd() - 0.5) * 0.2;
+            return <path key={k} d={blade([x, y], a, (14 + rnd() * 14) * s, 3.4 * s, (Math.abs(k - 4) * 2.2 + 1) * s)} />;
+          })}
+        </g>
+      ))}
+    </g>
+  );
+}
+
+function GroveTrees({ trees, images }) {
+  return trees.map(([a, x, y, h, flip], i) =>
+    flip ? (
+      <g key={i} transform={`translate(${f(2 * x)} 0) scale(-1 1)`}>
+        <PalmImage src={images[a]} art={PALM_FRONT[a]} x={x} y={y} h={h} />
+      </g>
+    ) : (
+      <PalmImage key={i} src={images[a]} art={PALM_FRONT[a]} x={x} y={y} h={h} />
+    ),
+  );
+}
+
 /* ------------------------------------------------------------------ */
 /* Layers                                                              */
 /* ------------------------------------------------------------------ */
@@ -576,7 +797,7 @@ const PALMS = {
     ],
     front: [[1, 1532, 630, 600], [0, 1480, 622, 500], [2, 1580, 636, 350]],
     // left: fronds hanging in from the top corner, and a palm on the bank
-    left: [[1, -112, 640, 890], [0, 62, 622, 340]],
+    left: [[1, -112, 640, 890], [0, 192, 614, 430], [2, 90, 620, 290]],
   },
   mobile: {
     back: [[0, 142, 902, 124], [2, 186, 902, 96], [1, 232, 902, 112], [0, 282, 902, 100], [2, 330, 902, 120], [1, 384, 902, 96], [0, 440, 902, 122], [2, 492, 902, 100], [1, 546, 902, 114], [0, 600, 902, 98], [2, 652, 902, 118], [0, 716, 902, 110]],
@@ -663,10 +884,20 @@ function FallingCoconut({ variant }) {
   );
 }
 
-export function LakePalms({ variant, images, layers, side = 'front', drop = false, className = '' }) {
+export function LakePalms({ variant, images, layers, side = 'front', drop = false, banks = false, className = '' }) {
   const { w, h } = LAKE[variant];
+  const uid = useId().replace(/:/g, '');
+  const id = (k) => `bank-${uid}-${k}`;
+  const bank = banks && BANKS[variant][side];
   return (
     <svg className={className} viewBox={`0 0 ${w} ${h}`} preserveAspectRatio={side === 'left' ? 'xMinYMid slice' : 'xMaxYMid slice'} aria-hidden="true" focusable="false">
+      {/* the earthen bank these palms grow from */}
+      {bank && (
+        <>
+          <LandDefs id={id} />
+          <Land land={bank} id={id} lip={variant === 'mobile' ? 13 : 16} seed={side === 'left' ? 5 : 9} />
+        </>
+      )}
       <g>
         {(PALMS[variant][side] ?? []).map(([a, x, y, ht], i) =>
           layers ? (
@@ -746,39 +977,10 @@ const RIPPLES = {
   mobile: [[170, 960, 22], [700, 1010, 24], [380, 1280, 28], [560, 940, 16], [260, 1120, 20], [760, 1180, 22]],
 };
 
-/** part: draw one depth slice of the background ('sky' | 'far' | 'hills' | 'water' | 'waterfx' | 'near'),
-    or everything when omitted. The hero stacks the slices and moves them at different speeds. */
-function BackgroundLayer({ S, id, variant, palms, part }) {
-  const show = (p) => !part || part === p;
-  const { C, canopyFar, canopyNear, farPalms, nearPalms } = S;
-  const { w, h, horizon, sun } = C;
-  const farBank = (
-    <>
-      {canopyFar.map(([x, y, r], i) => (
-        <circle key={`cf${i}`} cx={x} cy={y} r={r} fill={i % 3 ? '#a3ae94' : '#97a389'} />
-      ))}
-      {palms
-        ? PALMS[variant].back.map(([a, x, y, ht]) => <PalmImage key={x} src={palms[a]} art={PALM_BACK[a]} x={x} y={y} h={ht} />)
-        : farPalms.map((p, i) => <Palm key={`fp${i}`} palm={p} far />)}
-    </>
-  );
-  const hillsBank = (
-    <>
-      {canopyNear.map(([x, y, r], i) => (
-        <circle key={`cn${i}`} cx={x} cy={y} r={r} fill={i % 2 ? '#7d8f6c' : '#71845f'} />
-      ))}
-    </>
-  );
-  const banks = (
-    <>
-      {farBank}
-      {hillsBank}
-    </>
-  );
+/** Sky, sun, clouds, rays and birds */
+function SkyPart({ S, id }) {
+  const { w, h, horizon, sun } = S.C;
   return (
-    <>
-      {/* Sky (extends above the frame so parallax never shows an edge) */}
-      {show('sky') && (
       <g>
       <rect y="-520" width={w} height={horizon + 550} fill={`url(#${id('sky')})`} />
       <circle cx={sun.x} cy={sun.y} r={w * 0.3} fill={`url(#${id('sun')})`} />
@@ -807,7 +1009,135 @@ function BackgroundLayer({ S, id, variant, palms, part }) {
         <Bird x={w - (w * 0.27 + 8)} y={h * 0.16} s={0.8} d={0.9} flip />
       </g>
       </g>
+        );
+}
+
+/** Animated water details: shimmer under the sun and slow ripple rings */
+function WaterFx({ C, variant }) {
+  const { horizon, sun } = C;
+  return (
+      <g>
+      <g className="lake-shimmer" stroke="#fffaf0" strokeLinecap="round">
+        {Array.from({ length: 14 }, (_, i) => {
+          const y = horizon + 8 + i * 7;
+          const len = 90 - i * 4;
+          return <path key={i} d={`M${sun.x - len / 2 + ((i * 37) % 50) - 25} ${y}h${len}`} strokeWidth={1.6 - i * 0.06} opacity={0.7 - i * 0.03} />;
+        })}
+      </g>
+      {/* a few slow ripple rings on the open water */}
+      <g className="lake-ripple-spots" fill="none" stroke="#f6f2e4" strokeWidth="1.1">
+        {RIPPLES[variant].map(([x, y, r], i) => (
+          <ellipse key={i} cx={x} cy={y} rx={r} ry={r * 0.22} style={{ animationDelay: `${-i * 1.7}s` }} />
+        ))}
+      </g>
+      </g>
+        );
+}
+
+/** The hero's landscape: far land + small pale groves, nearer land + groves under haze,
+    the water with their reflection and two islets of earth with coconut trees */
+function NaturalBackground({ S, id, variant, art, show }) {
+  const { C } = S;
+  const { w, h, horizon, sun } = C;
+  const mob = variant === 'mobile';
+  const farTop = ridge(variant, horizon - 8, mob ? 10 : 14, mob ? 50 : 60, 0.4);
+  const farLand = landPath(farTop, [[w + 80, horizon + 2], [-80, horizon + 2]]);
+  const midTop = ridge(variant, horizon - 1, mob ? 8 : 11, mob ? 56 : 70, 1.7);
+  const midWater = Array.from({ length: Math.ceil((w + 160) / 110) + 1 }, (_, i) => {
+    const x = w + 80 - i * 110;
+    return [x, horizon + 4 + 2.5 * Math.sin(x * 0.02)];
+  });
+  const midLand = landPath(midTop, midWater);
+  const far = (
+    <>
+      <path d={farLand} fill={`url(#${id('land-far')})`} />
+      <g opacity=".72" filter={`url(#${id('dist')})`}>
+        <GroveTrees trees={grove(variant, 'far')} images={art} />
+      </g>
+    </>
+  );
+  const mid = (
+    <>
+      <g opacity=".9" filter={`url(#${id('dist')})`}>
+        <GroveTrees trees={grove(variant, 'mid')} images={art} />
+      </g>
+      <path d={midLand} fill={`url(#${id('land-mid')})`} />
+      {/* a thin earthen shore along the distant bank */}
+      <path d={`M${f(midWater[0][0])} ${f(midWater[0][1])}${smoothPath(midWater)}`} fill="none" stroke="#a8946f" strokeWidth="2.4" opacity=".55" />
+    </>
+  );
+  const islets = ISLETS[variant].map((l, i) => (
+    <g key={i}>
+      <Land land={l} id={id} tone="isle" lip={7} seed={20 + i} />
+      <g opacity=".92" filter={`url(#${id('dist')})`}>
+        <GroveTrees trees={l.trees} images={art} />
+      </g>
+    </g>
+  ));
+  return (
+    <>
+      <LandDefs id={id} />
+      {show('sky') && <SkyPart S={S} id={id} />}
+      {show('far') && <g>{far}</g>}
+      {show('hills') && (
+        <g>
+          {mid}
+          <rect y={horizon - 150} width={w} height="170" fill={`url(#${id('haze')})`} />
+        </g>
       )}
+      {show('water') && (
+        <g>
+          <rect y={horizon} width={w} height={h - horizon} fill={`url(#${id('water')})`} />
+          <g mask={`url(#${id('reflMask')})`}>
+            <g transform={`translate(0 ${2 * horizon}) scale(1 -1)`} opacity=".42" filter={`url(#${id('blur2')})`}>
+              {far}
+              {mid}
+            </g>
+          </g>
+          <ellipse cx={sun.x} cy={horizon + 40} rx={w * 0.08} ry="60" fill="#fff6e2" opacity=".35" filter={`url(#${id('blur8')})`} />
+          {islets}
+        </g>
+      )}
+      {show('waterfx') && <WaterFx C={C} variant={variant} />}
+    </>
+  );
+}
+
+/** part: draw one depth slice of the background ('sky' | 'far' | 'hills' | 'water' | 'waterfx' | 'near'),
+    or everything when omitted. The hero stacks the slices and moves them at different speeds. */
+function BackgroundLayer({ S, id, variant, palms, grove: groveArt, part }) {
+  const show = (p) => !part || part === p;
+  const { C, canopyFar, canopyNear, farPalms, nearPalms } = S;
+  const { w, h, horizon, sun } = C;
+  /* Natural landscape (hero): layered distant land with coconut groves drawn from the
+     foreground palm artwork, smaller and paler with distance, and islets of earth in the pond */
+  if (groveArt) return <NaturalBackground S={S} id={id} variant={variant} art={groveArt} show={show} />;
+  const farBank = (
+    <>
+      {canopyFar.map(([x, y, r], i) => (
+        <circle key={`cf${i}`} cx={x} cy={y} r={r} fill={i % 3 ? '#a3ae94' : '#97a389'} />
+      ))}
+      {palms
+        ? PALMS[variant].back.map(([a, x, y, ht]) => <PalmImage key={x} src={palms[a]} art={PALM_BACK[a]} x={x} y={y} h={ht} />)
+        : farPalms.map((p, i) => <Palm key={`fp${i}`} palm={p} far />)}
+    </>
+  );
+  const hillsBank = (
+    <>
+      {canopyNear.map(([x, y, r], i) => (
+        <circle key={`cn${i}`} cx={x} cy={y} r={r} fill={i % 2 ? '#7d8f6c' : '#71845f'} />
+      ))}
+    </>
+  );
+  const banks = (
+    <>
+      {farBank}
+      {hillsBank}
+    </>
+  );
+  return (
+    <>
+      {show('sky') && <SkyPart S={S} id={id} />}
 
       {/* Palm-lined far bank, then the nearer hills under a soft haze */}
       {show('far') && <g>{farBank}</g>}
@@ -833,24 +1163,7 @@ function BackgroundLayer({ S, id, variant, palms, part }) {
       <ellipse cx={sun.x} cy={horizon + 40} rx={w * 0.08} ry="60" fill="#fff6e2" opacity=".35" filter={`url(#${id('blur8')})`} />
       </g>
       )}
-      {/* animated water details live in their own slice, so the blurred water never repaints */}
-      {show('waterfx') && (
-      <g>
-      <g className="lake-shimmer" stroke="#fffaf0" strokeLinecap="round">
-        {Array.from({ length: 14 }, (_, i) => {
-          const y = horizon + 8 + i * 7;
-          const len = 90 - i * 4;
-          return <path key={i} d={`M${sun.x - len / 2 + ((i * 37) % 50) - 25} ${y}h${len}`} strokeWidth={1.6 - i * 0.06} opacity={0.7 - i * 0.03} />;
-        })}
-      </g>
-      {/* a few slow ripple rings on the open water */}
-      <g className="lake-ripple-spots" fill="none" stroke="#f6f2e4" strokeWidth="1.1">
-        {RIPPLES[variant].map(([x, y, r], i) => (
-          <ellipse key={i} cx={x} cy={y} rx={r} ry={r * 0.22} style={{ animationDelay: `${-i * 1.7}s` }} />
-        ))}
-      </g>
-      </g>
-      )}
+      {show('waterfx') && <WaterFx C={C} variant={variant} />}
 
       {/* Near-bank greenery & framing coconut palms */}
       {show('near') && (
@@ -960,28 +1273,19 @@ function BoatLayer({ S, id, image }) {
  * @param {string[]} [palms] distant coconut-tree artwork; replaces the drawn palms
  * @param {string} [boatImage] optional boat-and-couple artwork that replaces the drawn boat
  */
-export function LotusLakeLayer({ variant, layer, part, className = '', boatImage, palms }) {
+export function LotusLakeLayer({ variant, layer, part, className = '', boatImage, palms, grove: groveArt }) {
   const S = buildScene(variant);
   const { w, h } = S.C;
   const id = (k) => `lake-${variant}-${layer}${part ? `-${part}` : ''}-${k}`;
   return (
     <svg className={className} viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
       <Defs id={id} C={S.C} />
-      {layer === 'bg' && <BackgroundLayer S={S} id={id} variant={variant} palms={palms} part={part} />}
+      {layer === 'bg' && <BackgroundLayer S={S} id={id} variant={variant} palms={palms} grove={groveArt} part={part} />}
       {layer === 'back' && <PadsLayer S={S} id={id} />}
       {layer === 'boat' && <BoatLayer S={S} id={id} image={boatImage} />}
       {layer === 'front' && <PadsLayer S={S} id={id} front />}
     </svg>
   );
-}
-
-/** The boat-and-couple artwork's box in the scene's own units (matches BoatLayer's <image>) */
-export function boatBox(variant) {
-  const { boat, w, h } = LAKE[variant];
-  const imgW = boat.len * 1.2;
-  const imgH = imgW / 2.16;
-  const top = boat.y + boat.len * 0.085 - imgH * 0.97;
-  return { vw: w, vh: h, cx: boat.x, top, bottom: top + imgH, width: imgW };
 }
 
 /** Where the boat sits, as % of the composition — used to place the placeholder tag */
