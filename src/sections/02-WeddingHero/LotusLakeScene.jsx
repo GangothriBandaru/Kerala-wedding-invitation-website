@@ -597,10 +597,11 @@ const BANKS = {
       shrubs: [[250, 624, 0.8], [306, 645, 0.7], [20, 588, 1]],
     },
     front: {
-      top: [[1290, 652], [1332, 629], [1386, 613], [1440, 604], [1500, 598], [1570, 594], [1660, 590]],
-      water: [[1660, 694], [1602, 688], [1546, 693], [1490, 683], [1430, 677], [1380, 671], [1332, 663], [1298, 658]],
+      /* the bank starts just past the leaning palm's crown, so its coconut drops into open water */
+      top: [[1412, 654], [1438, 630], [1474, 610], [1520, 600], [1570, 594], [1660, 590]],
+      water: [[1660, 694], [1602, 688], [1546, 693], [1496, 683], [1456, 672], [1424, 662]],
       mounds: [[1480, 623, 28], [1532, 631, 24], [1580, 637, 22]],
-      shrubs: [[1372, 618, 0.9], [1424, 608, 1]],
+      shrubs: [[1452, 632, 0.8], [1606, 598, 1]],
     },
   },
   mobile: {
@@ -842,7 +843,7 @@ function SwayingPalm({ layers, a, x, y, h, i }) {
 /* The coconut that drops straight down from the first (leaning) front palm
    into the pond: start = a coconut in its crown, end = the water below it */
 const DROP = {
-  desktop: { from: [1386, 320], to: [1386, 634], r: 9.4 },
+  desktop: { from: [1386, 320], to: [1386, 646], r: 9.4 },
   mobile: { from: [826, 826], to: [826, 1000], r: 4.4 },
 };
 

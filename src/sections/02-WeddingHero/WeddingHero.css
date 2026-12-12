@@ -53,10 +53,11 @@
 /* 3 · boat & couple glide into view */
 .hero__layer--boat {
   transform: translateX(42%);
-  /* drifts in slowly on the current, easing gently to rest (it bobs the whole way) */
+  /* drifts in on the current and comes to rest in the centre just as the names
+     finish revealing (≈4.4s), bobbing the whole way */
   transition:
-    opacity 2.4s var(--ease-out) 1.3s,
-    transform 9s cubic-bezier(0.3, 0.12, 0.25, 1) 1.3s;
+    opacity 1.6s var(--ease-out) 1.3s,
+    transform 3.1s cubic-bezier(0.25, 0.1, 0.3, 1) 1.3s;
 }
 
 /* carries the boat left as the hero scrolls away (set from JS) */
@@ -331,6 +332,29 @@
 .palm-crown {
   transform-box: view-box;
   animation: palm-sway 6.5s ease-in-out infinite alternate;
+}
+
+/* the left palms catch the breeze a little more, so their motion reads clearly */
+.hero__palms-left .palm-crown {
+  animation-name: palm-sway-left;
+}
+
+@keyframes palm-sway-left {
+  0% {
+    transform: rotate(-3.6deg);
+  }
+  35% {
+    transform: rotate(1.4deg);
+  }
+  55% {
+    transform: rotate(4.6deg);
+  }
+  70% {
+    transform: rotate(2.6deg);
+  }
+  100% {
+    transform: rotate(4deg);
+  }
 }
 
 /* a breeze: an easy sway with a small extra push now and then */
