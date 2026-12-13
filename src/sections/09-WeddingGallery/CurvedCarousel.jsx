@@ -42,11 +42,12 @@ export function CurvedCarousel({ items, onOpen, triggers }) {
       const box = vp.getBoundingClientRect();
       const mid = box.left + box.width / 2;
       const half = box.width / 2;
+      const bend = box.width < 720 ? 16 : 30; // a gentler curve on phones
       for (const card of tr.children) {
         const r = card.getBoundingClientRect();
         const d = Math.max(-1.25, Math.min(1.25, (r.left + r.width / 2 - mid) / half));
         const k = Math.abs(d);
-        card.style.transform = `perspective(1200px) rotateY(${(-d * 30).toFixed(2)}deg) scale(${(1 + k * k * 0.2).toFixed(3)})`;
+        card.style.transform = `perspective(1200px) rotateY(${(-d * bend).toFixed(2)}deg) scale(${(1 + k * k * (bend / 150)).toFixed(3)})`;
         card.style.zIndex = String(Math.round(k * 10));
       }
       raf = requestAnimationFrame(frame);

@@ -319,8 +319,23 @@ svg.countdown__chenda {
     border-top: 1px solid rgba(217, 197, 156, 0.35);
   }
 
+  /* phones: the two drums play side by side beneath the calendar button */
+  .countdown__foot {
+    margin-bottom: 6.5rem;
+  }
+
   .countdown__chenda {
-    display: none;
+    width: 76px;
+    bottom: 1.75rem;
+    opacity: 0.8;
+  }
+
+  .countdown__chenda--l {
+    left: calc(50% - 104px);
+  }
+
+  .countdown__chenda--r {
+    right: calc(50% - 104px);
   }
 
   .countdown__frond {

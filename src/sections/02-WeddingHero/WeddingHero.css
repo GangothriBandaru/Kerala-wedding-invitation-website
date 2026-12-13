@@ -143,9 +143,10 @@
   opacity: 1;
 }
 
-/* Short portrait phones: the text reaches the horizon, so the trees step aside */
-@media (max-aspect-ratio: 4/5) and (max-height: 820px) {
-  .hero .lake-palm {
+/* Very short portrait phones: the text reaches the horizon, so only the big framing palms step aside */
+@media (max-aspect-ratio: 4/5) and (max-height: 600px) {
+  .hero .hero__palms .lake-palm,
+  .hero .hero__palms-left .lake-palm {
     display: none;
   }
 }
@@ -763,8 +764,9 @@
 
   .hero__glow {
     background:
-      radial-gradient(ellipse 90% 40% at 50% 26%, rgba(248, 245, 235, 0.9), rgba(248, 245, 235, 0.4) 60%, transparent 80%),
-      linear-gradient(180deg, rgba(248, 245, 235, 0.4), transparent 30%);
+      /* only behind the names and date, so the palms below keep their colour */
+      radial-gradient(ellipse 85% 22% at 50% 20%, rgba(248, 245, 235, 0.85), rgba(248, 245, 235, 0.3) 60%, transparent 80%),
+      linear-gradient(180deg, rgba(248, 245, 235, 0.35), transparent 22%);
   }
 
   .hero__content {

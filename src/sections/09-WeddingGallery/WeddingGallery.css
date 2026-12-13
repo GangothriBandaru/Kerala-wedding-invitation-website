@@ -322,9 +322,26 @@
     align-items: start;
   }
 
+  /* stacked: centred like every other section heading */
+  .gallery__head .section-heading {
+    justify-items: center;
+    text-align: center;
+  }
+
+  .gallery__head .section-heading__flourish {
+    margin-inline: auto;
+  }
+
   .gallery__intro {
-    justify-items: start;
-    text-align: left;
+    justify-items: center;
+    text-align: center;
+  }
+}
+
+@media (max-width: 720px) {
+  /* one photo in focus with its neighbours peeking in */
+  .carousel__card {
+    width: min(62vw, 260px);
   }
 }
 

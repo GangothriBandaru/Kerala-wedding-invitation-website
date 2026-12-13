@@ -74,10 +74,10 @@ export function Footer({ hidden, music }) {
   return (
     <footer className="footer" aria-hidden={hidden || undefined}>
       <div className="footer__scene">
-        <LotusLakeLayer variant={variant} layer="bg" className="footer__layer" palms={back} />
+        <LotusLakeLayer variant={variant} layer="bg" className="footer__layer" palms={back} grove={front} />
         <LakeHouse variant={variant} />
-        {back && <LakePalms variant={variant} images={front} layers={layers} className="footer__layer" />}
-        {back && <LakePalms variant={variant} images={front} layers={layers} side="left" className="footer__layer footer__palms-left" />}
+        {back && <LakePalms variant={variant} images={front} layers={layers} banks className="footer__layer" />}
+        {back && <LakePalms variant={variant} images={front} layers={layers} side="left" banks className="footer__layer footer__palms-left" />}
         <FlowingWater variant={variant} className="footer__layer" />
         <LotusLakeLayer variant={variant} layer="back" className="footer__layer footer__pads" />
         <LotusLakeLayer variant={variant} layer="front" className="footer__layer footer__pads footer__pads--front" />
