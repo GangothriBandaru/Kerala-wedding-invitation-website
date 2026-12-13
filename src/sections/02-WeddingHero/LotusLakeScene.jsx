@@ -1055,14 +1055,15 @@ function NaturalBackground({ S, id, variant, art, show }) {
   const far = (
     <>
       <path d={farLand} fill={`url(#${id('land-far')})`} />
-      <g opacity=".72" filter={`url(#${id('dist')})`}>
+      {/* phones skip the colour filter: SVG filters are costly to redraw in iPhone Safari */}
+      <g opacity=".72" filter={mob ? undefined : `url(#${id('dist')})`}>
         <GroveTrees trees={grove(variant, 'far')} images={art} />
       </g>
     </>
   );
   const mid = (
     <>
-      <g opacity=".9" filter={`url(#${id('dist')})`}>
+      <g opacity={mob ? 0.82 : 0.9} filter={mob ? undefined : `url(#${id('dist')})`}>
         <GroveTrees trees={grove(variant, 'mid')} images={art} />
       </g>
       <path d={midLand} fill={`url(#${id('land-mid')})`} />
@@ -1093,7 +1094,7 @@ function NaturalBackground({ S, id, variant, art, show }) {
         <g>
           <rect y={horizon} width={w} height={h - horizon} fill={`url(#${id('water')})`} />
           <g mask={`url(#${id('reflMask')})`}>
-            <g transform={`translate(0 ${2 * horizon}) scale(1 -1)`} opacity=".42" filter={`url(#${id('blur2')})`}>
+            <g transform={`translate(0 ${2 * horizon}) scale(1 -1)`} opacity={mob ? 0.3 : 0.42} filter={mob ? undefined : `url(#${id('blur2')})`}>
               {far}
               {mid}
             </g>

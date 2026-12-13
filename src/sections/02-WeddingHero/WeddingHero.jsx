@@ -35,7 +35,9 @@ const PETALS = [
 export function WeddingHero({ ready }) {
   const isMobile = useMediaQuery('(max-width: 720px), (max-aspect-ratio: 4/5)');
   const variant = isMobile ? 'mobile' : 'desktop';
-  const bgRef = useParallax(0.12);
+  /* phones skip the background parallax: fewer moving layers keeps iPhone Safari's
+     graphics memory in check (it drops and misplaces layers when it runs short) */
+  const bgRef = useParallax(isMobile ? 0 : 0.12);
   const heroRef = useRef(null);
   const reduced = useReducedMotion();
 
@@ -69,10 +71,12 @@ export function WeddingHero({ ready }) {
          easing after the scroll so it glides like a boat on water instead of snapping */
       boatTarget = -s * 55;
       if (!boatFrame) boatFrame = requestAnimationFrame(glide);
-      for (const l of layers) l.style.transform = `translate3d(0, ${(p * l.dataset.depth).toFixed(1)}px, 0)`;
+      /* depth parallax and the text lift (off on phones: nothing to move, so set nothing and
+         let those layers stay flat — see the phone rules in WeddingHero.css) */
+      for (const l of layers) l.style.transform = k ? `translate3d(0, ${(p * l.dataset.depth).toFixed(1)}px, 0)` : '';
       if (text) {
-        text.style.transform = `translate3d(0, ${(-p * 120).toFixed(1)}px, 0)`;
-        text.style.opacity = String(1 - p * 0.9);
+        text.style.transform = k ? `translate3d(0, ${(-p * 120).toFixed(1)}px, 0)` : '';
+        text.style.opacity = k ? String(1 - p * 0.9) : '';
       }
     };
     const onScroll = () => {
@@ -87,7 +91,7 @@ export function WeddingHero({ ready }) {
       cancelAnimationFrame(frame);
       cancelAnimationFrame(boatFrame);
     };
-  }, [reduced]);
+  }, [reduced, isMobile]);
 
   const pick = (desk, mob) => (isMobile ? asset(mob) || asset(desk) : asset(desk) || asset(mob));
   const scene = pick(ASSETS.heroScene, ASSETS.heroSceneMobile);

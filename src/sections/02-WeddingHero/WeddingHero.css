@@ -328,6 +328,17 @@
   will-change: transform, opacity;
 }
 
+/* Phones: the parallax is off, so these layers don't need their own GPU surfaces.
+   Keeping them flat matters on iPhone Safari, which has far less graphics memory than
+   Android Chrome and drops/misplaces composited layers when it runs out. */
+@media (max-width: 720px), (max-aspect-ratio: 4/5) {
+  .hero__media,
+  .hero__depth,
+  .hero__content {
+    will-change: auto;
+  }
+}
+
 /* ---------- Ambient life ---------- */
 /* palm crowns sway around the point where the fronds meet the trunk */
 .palm-crown {

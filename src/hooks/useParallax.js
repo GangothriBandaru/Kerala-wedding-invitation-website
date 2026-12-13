@@ -8,7 +8,11 @@ export function useParallax(speed = 0.25) {
 
   useEffect(() => {
     const el = ref.current;
-    if (!el || reduced) return undefined;
+    if (!el) return undefined;
+    if (reduced || !speed) {
+      el.style.transform = ''; // off: leave the element unmoved (and uncomposited)
+      return undefined;
+    }
     let frame = 0;
     const update = () => {
       frame = 0;
